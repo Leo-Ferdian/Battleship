@@ -1,3 +1,4 @@
+export * from './ai'
 export * from './board'
 export * from './constants'
 export * from './coords'
