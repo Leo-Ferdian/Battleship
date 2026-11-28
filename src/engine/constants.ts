@@ -7,13 +7,22 @@ export interface FleetEntry {
   readonly length: number
 }
 
+/** Length of each ship type, in cells. */
+export const SHIP_LENGTH: Readonly<Record<ShipType, number>> = {
+  carrier: 5,
+  battleship: 4,
+  cruiser: 3,
+  submarine: 3,
+  destroyer: 2,
+}
+
 /** The classic fleet, from the largest ship to the smallest. */
 export const FLEET: readonly FleetEntry[] = [
-  { type: 'carrier', length: 5 },
-  { type: 'battleship', length: 4 },
-  { type: 'cruiser', length: 3 },
-  { type: 'submarine', length: 3 },
-  { type: 'destroyer', length: 2 },
+  { type: 'carrier', length: SHIP_LENGTH.carrier },
+  { type: 'battleship', length: SHIP_LENGTH.battleship },
+  { type: 'cruiser', length: SHIP_LENGTH.cruiser },
+  { type: 'submarine', length: SHIP_LENGTH.submarine },
+  { type: 'destroyer', length: SHIP_LENGTH.destroyer },
 ]
 
 /** Total number of cells occupied by a full fleet. */
