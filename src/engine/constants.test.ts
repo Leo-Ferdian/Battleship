@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BOARD_SIZE, FLEET, TOTAL_SHIP_CELLS } from './constants'
+import { BOARD_SIZE, FLEET, SHIP_LENGTH, TOTAL_SHIP_CELLS } from './constants'
 
 describe('constants', () => {
   it('uses a 10x10 board', () => {
@@ -14,6 +14,12 @@ describe('constants', () => {
       ['submarine', 3],
       ['destroyer', 2],
     ])
+  })
+
+  it('keeps SHIP_LENGTH and FLEET in agreement', () => {
+    for (const ship of FLEET) {
+      expect(SHIP_LENGTH[ship.type]).toBe(ship.length)
+    }
   })
 
   it('totals 17 ship cells', () => {
