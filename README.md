@@ -24,14 +24,14 @@ A web Battleship game where you play as the commander of a warship's Combat Info
 
 ## Tech stack
 
-| Area      | Choice                                                    |
-| --------- | --------------------------------------------------------- |
-| Framework | React + TypeScript (strict) + Vite                        |
-| State     | Zustand                                                   |
-| Styling   | CSS Modules + CSS custom properties                       |
-| Testing   | Vitest (coverage enforced on the engine)                  |
-| Quality   | ESLint, Prettier, GitHub Actions CI                       |
-| Hosting   | Vercel                                                    |
+| Area      | Choice                                   |
+| --------- | ---------------------------------------- |
+| Framework | React + TypeScript (strict) + Vite       |
+| State     | Zustand                                  |
+| Styling   | CSS Modules + CSS custom properties      |
+| Testing   | Vitest (coverage enforced on the engine) |
+| Quality   | ESLint, Prettier, GitHub Actions CI      |
+| Hosting   | Vercel                                   |
 
 ## Architecture in one paragraph
 
@@ -52,31 +52,31 @@ Then open the address printed in the terminal (usually http://localhost:5173).
 
 ## Scripts
 
-| Command                 | What it does                                    |
-| ----------------------- | ----------------------------------------------- |
-| `npm run dev`           | Start the development server                    |
-| `npm run build`         | Type-check and build for production             |
-| `npm run preview`       | Preview the production build locally            |
-| `npm run lint`          | Run ESLint                                      |
-| `npm run typecheck`     | Run the TypeScript compiler without emitting    |
-| `npm run format`        | Format the code with Prettier                   |
-| `npm run format:check`  | Check formatting without changing files         |
-| `npm run test`          | Run the tests once                              |
-| `npm run test:watch`    | Run the tests in watch mode                     |
-| `npm run test:coverage` | Run the tests with coverage (thresholds apply)  |
+| Command                 | What it does                                   |
+| ----------------------- | ---------------------------------------------- |
+| `npm run dev`           | Start the development server                   |
+| `npm run build`         | Type-check and build for production            |
+| `npm run preview`       | Preview the production build locally           |
+| `npm run lint`          | Run ESLint                                     |
+| `npm run typecheck`     | Run the TypeScript compiler without emitting   |
+| `npm run format`        | Format the code with Prettier                  |
+| `npm run format:check`  | Check formatting without changing files        |
+| `npm run test`          | Run the tests once                             |
+| `npm run test:watch`    | Run the tests in watch mode                    |
+| `npm run test:coverage` | Run the tests with coverage (thresholds apply) |
 
 ## Documentation
 
 The project was planned like a real product. The documents below (written in Indonesian) are in [`docs/`](docs/):
 
-| Document                                                | Purpose                                               |
-| ------------------------------------------------------- | ----------------------------------------------------- |
-| [`PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md)         | Entry point: status, decisions, next steps            |
-| [`PRD.md`](docs/PRD.md)                                 | Product requirements and MVP scope                    |
-| [`GAME_DESIGN.md`](docs/GAME_DESIGN.md)                 | Rules, computer opponent, ships, animations           |
-| [`UX_FLOW.md`](docs/UX_FLOW.md)                         | Screens, wireframes, interaction details              |
-| [`DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md)             | Color tokens, typography, components                  |
-| [`TECH_SPEC.md`](docs/TECH_SPEC.md)                     | Architecture, data model, testing, CI/CD              |
-| [`IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) | Milestones M0 to M9                                   |
+| Document                                                | Purpose                                     |
+| ------------------------------------------------------- | ------------------------------------------- |
+| [`PROJECT_CONTEXT.md`](docs/PROJECT_CONTEXT.md)         | Entry point: status, decisions, next steps  |
+| [`PRD.md`](docs/PRD.md)                                 | Product requirements and MVP scope          |
+| [`GAME_DESIGN.md`](docs/GAME_DESIGN.md)                 | Rules, computer opponent, ships, animations |
+| [`UX_FLOW.md`](docs/UX_FLOW.md)                         | Screens, wireframes, interaction details    |
+| [`DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md)             | Color tokens, typography, components        |
+| [`TECH_SPEC.md`](docs/TECH_SPEC.md)                     | Architecture, data model, testing, CI/CD    |
+| [`IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) | Milestones M0 to M9                         |
 
 A standalone prototype of the ship artwork and animations is in [`docs/prototype-ships-animations.html`](docs/prototype-ships-animations.html). Open it in a browser.
