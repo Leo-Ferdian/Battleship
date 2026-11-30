@@ -15,6 +15,12 @@ const DIRECTIONS: readonly Coord[] = [
   { row: 0, col: 1 },
 ]
 
+/** The two ways a ship can lie, each as a pair of opposite directions. */
+const AXES: readonly (readonly [Coord, Coord])[] = [
+  [DIRECTIONS[2]!, DIRECTIONS[3]!],
+  [DIRECTIONS[0]!, DIRECTIONS[1]!],
+]
+
 /** Hits that belong to a ship that is not sunk yet. */
 function unresolvedHits(view: AiView): Coord[] {
   const sunkKeys = new Set(
@@ -61,11 +67,44 @@ function lineEnds(hits: readonly Coord[]): Coord[] {
   return ends
 }
 
+/** How many free (unshot, on-board) cells run on from `from` in one direction. */
+function freeRun(
+  from: Coord,
+  step: Coord,
+  shotKeys: Set<string>,
+  size: number,
+): number {
+  let count = 0
+  let next: Coord = { row: from.row + step.row, col: from.col + step.col }
+  while (isInBounds(next, size) && !shotKeys.has(coordKey(next))) {
+    count++
+    next = { row: next.row + step.row, col: next.col + step.col }
+  }
+  return count
+}
+
+/** Could a ship of `length` cells cover this cell, lying horizontally or vertically? */
+function canFitShip(
+  cell: Coord,
+  length: number,
+  shotKeys: Set<string>,
+  size: number,
+): boolean {
+  return AXES.some(([forward, backward]) => {
+    const run =
+      1 +
+      freeRun(cell, forward, shotKeys, size) +
+      freeRun(cell, backward, shotKeys, size)
+    return run >= length
+  })
+}
+
 /**
  * Hunt/target strategy.
  * - Target: after a hit, follow the line of hits, otherwise try the neighbors of the hit.
- * - Hunt: otherwise shoot at random on a checkerboard pattern, since every ship is at
- *   least two cells long and so must cross a checkerboard cell.
+ * - Hunt: otherwise shoot at random among cells where the smallest remaining ship still
+ *   fits, preferring a checkerboard pattern (every ship is at least two cells long, so it
+ *   must cross a checkerboard cell).
  */
 export const huntTargetStrategy: ShotStrategy = (view, rng) => {
   const shotKeys = new Set(view.shots.map((shot) => coordKey(shot.coord)))
@@ -82,8 +121,15 @@ export const huntTargetStrategy: ShotStrategy = (view, rng) => {
   if (adjacent.length > 0) return pick(rng, adjacent)
 
   const open = openCells(allCoords(view.size), shotKeys, view.size)
-  const checkerboard = open.filter((cell) => (cell.row + cell.col) % 2 === 0)
-  const pool = checkerboard.length > 0 ? checkerboard : open
+  const smallest = Math.min(...view.remainingLengths)
+  const fitting = open.filter((cell) =>
+    canFitShip(cell, smallest, shotKeys, view.size),
+  )
+  const candidates = fitting.length > 0 ? fitting : open
+  const checkerboard = candidates.filter(
+    (cell) => (cell.row + cell.col) % 2 === 0,
+  )
+  const pool = checkerboard.length > 0 ? checkerboard : candidates
   if (pool.length === 0) throw new Error('No cells left to shoot at')
   return pick(rng, pool)
 }

@@ -66,6 +66,20 @@ describe('huntTargetStrategy: hunting', () => {
     }
   })
 
+  it('skips cells where no ship can fit any more', () => {
+    // (0,0) is boxed in by misses at (0,1) and (1,0).
+    const v = view([miss(0, 1), miss(1, 0)])
+    expect(picks(v).has('0,0')).toBe(false)
+  })
+
+  it('accepts a cell that only fits vertically', () => {
+    const shots = allCoords()
+      .filter((c) => !(c.col === 0 && c.row < 2))
+      .map((c) => miss(c.row, c.col))
+    const v: AiView = { size: 10, shots, remainingLengths: [2] }
+    expect([...picks(v)]).toEqual(['0,0'])
+  })
+
   it('throws when every cell has been shot', () => {
     const shots = allCoords().map((c) => miss(c.row, c.col))
     expect(() => huntTargetStrategy(view(shots), createSeededRng(1))).toThrow()

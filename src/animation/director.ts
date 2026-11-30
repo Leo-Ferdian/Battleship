@@ -1,0 +1,47 @@
+import type { Coord, ShipType, Side } from '../engine'
+
+/** Something the screen can play: a lock-on, a missile, a hit, and so on. */
+export type Effect =
+  | { kind: 'lock'; coord: Coord }
+  | { kind: 'missile'; coord: Coord }
+  | { kind: 'hit' | 'miss'; coord: Coord }
+  | { kind: 'sink'; ship: { type: ShipType; cells: Coord[] } }
+  | { kind: 'banner'; ship: ShipType }
+  | { kind: 'coin'; first: Side }
+  | { kind: 'wait'; ms: number }
+
+export interface AnimationDirector {
+  /** Plays an effect. Resolves when it finishes, rejects with an AbortError if cancelled. */
+  play(effect: Effect): Promise<void>
+  /** Stops everything that is playing or waiting. */
+  cancelAll(): void
+}
+
+/** Thrown (as a rejection) when work is cancelled on purpose. It is not a bug. */
+export class AbortError extends Error {
+  constructor() {
+    super('The operation was cancelled')
+    this.name = 'AbortError'
+  }
+}
+
+export function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === 'AbortError'
+}
+
+/** A director that finishes every effect at once. Used in tests, and for reduced motion. */
+export function createInstantDirector(): AnimationDirector & {
+  readonly played: readonly Effect[]
+} {
+  const played: Effect[] = []
+  return {
+    played,
+    play(effect) {
+      played.push(effect)
+      return Promise.resolve()
+    },
+    cancelAll() {
+      // Nothing is ever pending, so there is nothing to cancel.
+    },
+  }
+}
