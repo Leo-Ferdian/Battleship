@@ -61,7 +61,7 @@
     "ai": "Computer's turn"
   },
   "placeholder": {
-    "placement": "Fleet placement is not available yet. This screen is built in the next step."
+    "battle": "The battle screen is not available yet. This screen is built in the next step."
   },
   "a11y": {
     "cell": {
@@ -77,5 +77,54 @@
   "view": {
     "radar": "Enemy radar",
     "deck": "Your deck"
+  },
+  "placement": {
+    "title": "Fleet placement",
+    "fleet": "Fleet",
+    "hintsTitle": "Hints",
+    "counter": "Placed: {{count}}/{{total}}",
+    "status": {
+      "placed": "Placed",
+      "notPlaced": "Not placed",
+      "selected": "Selected"
+    },
+    "orientation": {
+      "H": "horizontal",
+      "V": "vertical"
+    },
+    "actions": {
+      "rotate": "Rotate",
+      "random": "Random",
+      "reset": "Reset",
+      "start": "Start",
+      "rotateWith": "Rotate ({{orientation}})"
+    },
+    "hints": {
+      "select": "Pick a ship in the list, then click a cell to place it.",
+      "rotate": "Press R or right-click to rotate the ship.",
+      "move": "Click a ship that is already placed to lift it and move it.",
+      "keyboard": "With the keyboard: arrow keys move the preview, Enter places the ship."
+    },
+    "message": {
+      "incomplete": "Place all your ships first.",
+      "outOfBounds": "The ship goes off the board. Try another spot.",
+      "overlap": "The ship overlaps another ship. Try another spot.",
+      "placed": "{{ship}} placed at {{coord}}.",
+      "pickedUp": "{{ship}} lifted. Choose a new spot.",
+      "allPlaced": "All ships placed. Press Start.",
+      "randomized": "Fleet randomized.",
+      "reset": "Board cleared."
+    },
+    "preview": {
+      "none": "Point at the board to see a preview.",
+      "ok": "{{ship}} at {{coord}}, {{orientation}}: can be placed",
+      "outOfBounds": "{{ship}} at {{coord}}, {{orientation}}: goes off the board",
+      "overlap": "{{ship}} at {{coord}}, {{orientation}}: overlaps another ship",
+      "occupied": "{{coord}}: a ship is here, click to lift it",
+      "nothingSelected": "No ship selected.",
+      "line": "Preview: {{detail}}"
+    },
+    "boardLabel": "Your placement board",
+    "shipLength": "{{ship}} ({{length}})"
   }
 }

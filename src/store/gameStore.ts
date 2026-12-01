@@ -1,13 +1,24 @@
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import {
   beginPlaying,
+  createBoard,
   createGame,
+  createSeededRng,
+  createShip,
+  isCompleteFleet,
   isInBounds,
+  nextShipToPlace,
+  placeShip,
+  randomFleet,
+  removeShip,
+  shipAt,
   shotAt,
   startBattle,
   type Coord,
   type GameState,
+  type Orientation,
   type PlacedShip,
+  type PlacementError,
   type Rng,
   type ShipType,
   type ShotError,
@@ -54,8 +65,17 @@ export interface SideStats {
   hits: number
 }
 
+/** The fleet as the player is arranging it, before the battle starts. */
+export interface PlacementDraft {
+  ships: PlacedShip[]
+  /** The ship that will be placed on the next click, if any. */
+  selected: ShipType | null
+  orientation: Orientation
+}
+
 export interface GameStoreState {
   game: GameState
+  placement: PlacementDraft
   turnPhase: TurnPhase
   viewMode: ViewMode
   /** The cell the player has marked to fire at, if any. */
@@ -68,12 +88,34 @@ export type LockError = 'not-your-turn' | 'busy' | ShotError
 
 export type LockResult = { ok: true } | { ok: false; reason: LockError }
 export type StartBattleResult = { ok: true } | { ok: false; reason: StartError }
+export type StartFromDraftResult =
+  { ok: true } | { ok: false; reason: StartError | 'incomplete' }
+export type PlaceSelectedResult =
+  | { ok: true; type: ShipType; complete: boolean }
+  | { ok: false; reason: PlacementError | 'no-selection' }
 
 export interface GameStoreActions {
   /** Start over in the placement phase. */
   newGame(seed: number): void
   /** Lock in the player's fleet and set up the computer's. Moves to the coin toss. */
   startBattle(playerShips: readonly PlacedShip[], rng: Rng): StartBattleResult
+  /**
+   * Start the battle with the fleet from the placement draft. Fails with "incomplete" if
+   * a ship is missing. The computer's fleet and who goes first come from the game seed.
+   */
+  startBattleFromDraft(): StartFromDraftResult
+  /** Choose which ship to place next. Choosing one that is already placed lifts it off. */
+  selectShip(type: ShipType): void
+  /** Turn the selected ship between horizontal and vertical. */
+  rotate(): void
+  /** Put the selected ship down with its first cell at `origin`. Invalid spots are refused. */
+  placeSelected(origin: Coord): PlaceSelectedResult
+  /** Lift the ship covering this cell off the board and select it. Returns its type, if any. */
+  pickUpAt(coord: Coord): ShipType | null
+  /** Replace the whole arrangement with a random valid one. */
+  randomizePlacement(rng: Rng): void
+  /** Empty the board and start from the first ship again. */
+  resetPlacement(): void
   /** Leave the coin toss and begin taking turns. */
   beginPlaying(): void
   /** Throw everything away and go back to the menu. */
@@ -92,9 +134,14 @@ export interface GameStoreActions {
 export type GameStore = GameStoreState & GameStoreActions
 export type GameStoreApi = StoreApi<GameStore>
 
+function emptyDraft(): PlacementDraft {
+  return { ships: [], selected: 'carrier', orientation: 'H' }
+}
+
 function initialState(): GameStoreState {
   return {
     game: { ...createGame(0), phase: 'menu' },
+    placement: emptyDraft(),
     turnPhase: 'idle',
     viewMode: 'radar',
     lockedTarget: null,
@@ -130,6 +177,98 @@ export function createGameStore(): GameStoreApi {
         log: [...state.log, { type: 'coinToss', first: result.state.turn }],
       }))
       return { ok: true }
+    },
+
+    startBattleFromDraft() {
+      const { game, placement } = get()
+      if (
+        game.phase === 'placement' &&
+        !isCompleteFleet({ ...createBoard(), ships: placement.ships })
+      ) {
+        return { ok: false, reason: 'incomplete' }
+      }
+      return get().startBattle(placement.ships, createSeededRng(game.seed))
+    },
+
+    selectShip(type) {
+      if (get().game.phase !== 'placement') return
+      const { placement } = get()
+      const placed = placement.ships.find((ship) => ship.type === type)
+      set({
+        placement: placed
+          ? {
+              ships: placement.ships.filter((ship) => ship !== placed),
+              selected: type,
+              orientation: placed.orientation,
+            }
+          : { ...placement, selected: type },
+      })
+    },
+
+    rotate() {
+      if (get().game.phase !== 'placement') return
+      set((state) => ({
+        placement: {
+          ...state.placement,
+          orientation: state.placement.orientation === 'H' ? 'V' : 'H',
+        },
+      }))
+    },
+
+    placeSelected(origin) {
+      const { game, placement } = get()
+      if (game.phase !== 'placement' || placement.selected === null) {
+        return { ok: false, reason: 'no-selection' }
+      }
+      const ship = createShip(
+        placement.selected,
+        { row: origin.row, col: origin.col },
+        placement.orientation,
+      )
+      const result = placeShip(
+        { ...createBoard(), ships: placement.ships },
+        ship,
+      )
+      if (!result.ok) return result
+      const next = nextShipToPlace(result.board.ships)
+      set({
+        placement: { ...placement, ships: result.board.ships, selected: next },
+      })
+      return { ok: true, type: ship.type, complete: next === null }
+    },
+
+    pickUpAt(coord) {
+      const { game, placement } = get()
+      if (game.phase !== 'placement') return null
+      const ship = shipAt({ ...createBoard(), ships: placement.ships }, coord)
+      if (ship === undefined) return null
+      set({
+        placement: {
+          ships: removeShip(
+            { ...createBoard(), ships: placement.ships },
+            ship.type,
+          ).ships,
+          selected: ship.type,
+          orientation: ship.orientation,
+        },
+      })
+      return ship.type
+    },
+
+    randomizePlacement(rng) {
+      if (get().game.phase !== 'placement') return
+      set((state) => ({
+        placement: {
+          ...state.placement,
+          ships: randomFleet(rng),
+          selected: null,
+        },
+      }))
+    },
+
+    resetPlacement() {
+      if (get().game.phase !== 'placement') return
+      set({ placement: emptyDraft() })
     },
 
     beginPlaying() {

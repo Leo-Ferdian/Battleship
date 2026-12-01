@@ -7,7 +7,11 @@ import {
   type Coord,
   type GameState,
 } from '../engine'
-import { createGameStore, type GameStoreApi } from './gameStore'
+import {
+  createGameStore,
+  type GameStoreApi,
+  type PlaceSelectedResult,
+} from './gameStore'
 
 /** A store in the playing phase with the player to move. */
 function playingStore(seed = 1): GameStoreApi {
@@ -215,5 +219,191 @@ describe('gameStore: commitShot', () => {
     expect(store.getState().log).toEqual([
       { type: 'notice', code: 'placeAllShips' },
     ])
+  })
+})
+
+describe('gameStore: placement', () => {
+  function placementStore(seed = 1): GameStoreApi {
+    const store = createGameStore()
+    store.getState().newGame(seed)
+    return store
+  }
+
+  it('starts with an empty board, the carrier selected, and horizontal', () => {
+    expect(placementStore().getState().placement).toEqual({
+      ships: [],
+      selected: 'carrier',
+      orientation: 'H',
+    })
+  })
+
+  it('places the selected ship and moves on to the next one', () => {
+    const store = placementStore()
+    expect(store.getState().placeSelected({ row: 0, col: 0 })).toEqual({
+      ok: true,
+      type: 'carrier',
+      complete: false,
+    })
+    const { placement } = store.getState()
+    expect(placement.ships).toHaveLength(1)
+    expect(placement.selected).toBe('battleship')
+  })
+
+  it('rotates between horizontal and vertical, and places that way', () => {
+    const store = placementStore()
+    store.getState().rotate()
+    expect(store.getState().placement.orientation).toBe('V')
+    store.getState().placeSelected({ row: 0, col: 0 })
+    expect(store.getState().placement.ships[0]?.orientation).toBe('V')
+    store.getState().rotate()
+    expect(store.getState().placement.orientation).toBe('H')
+  })
+
+  it('refuses spots that are off the board or overlap, and saves nothing', () => {
+    const store = placementStore()
+    expect(store.getState().placeSelected({ row: 0, col: 7 })).toEqual({
+      ok: false,
+      reason: 'out-of-bounds',
+    })
+    store.getState().placeSelected({ row: 0, col: 0 })
+    expect(store.getState().placeSelected({ row: 0, col: 1 })).toEqual({
+      ok: false,
+      reason: 'overlap',
+    })
+    expect(store.getState().placement.ships).toHaveLength(1)
+    expect(store.getState().placement.selected).toBe('battleship')
+  })
+
+  it('copies the origin it was given', () => {
+    const store = placementStore()
+    const origin = { row: 3, col: 3 }
+    store.getState().placeSelected(origin)
+    expect(store.getState().placement.ships[0]?.origin).not.toBe(origin)
+  })
+
+  it('says complete when the fifth ship goes down, and then has nothing selected', () => {
+    const store = placementStore()
+    let last: PlaceSelectedResult = { ok: false, reason: 'no-selection' }
+    for (let row = 0; row < 5; row++)
+      last = store.getState().placeSelected({ row, col: 0 })
+    expect(last).toMatchObject({ ok: true, type: 'destroyer', complete: true })
+    expect(store.getState().placement.selected).toBeNull()
+    expect(store.getState().placeSelected({ row: 7, col: 0 })).toEqual({
+      ok: false,
+      reason: 'no-selection',
+    })
+  })
+
+  it('selecting an unplaced ship keeps the orientation', () => {
+    const store = placementStore()
+    store.getState().rotate()
+    store.getState().selectShip('cruiser')
+    expect(store.getState().placement).toMatchObject({
+      selected: 'cruiser',
+      orientation: 'V',
+    })
+  })
+
+  it('selecting a placed ship lifts it and takes on its orientation', () => {
+    const store = placementStore()
+    store.getState().placeSelected({ row: 0, col: 0 }) // carrier, horizontal
+    store.getState().rotate()
+    store.getState().selectShip('carrier')
+    expect(store.getState().placement).toEqual({
+      ships: [],
+      selected: 'carrier',
+      orientation: 'H',
+    })
+  })
+
+  it('picks up the ship under a cell, and ignores empty cells', () => {
+    const store = placementStore()
+    store.getState().placeSelected({ row: 2, col: 2 }) // carrier across row 2
+    expect(store.getState().pickUpAt({ row: 5, col: 5 })).toBeNull()
+    expect(store.getState().placement.ships).toHaveLength(1)
+    expect(store.getState().pickUpAt({ row: 2, col: 4 })).toBe('carrier')
+    expect(store.getState().placement).toEqual({
+      ships: [],
+      selected: 'carrier',
+      orientation: 'H',
+    })
+  })
+
+  it('randomizes into a complete valid fleet and clears the selection', () => {
+    const store = placementStore()
+    store.getState().randomizePlacement(createSeededRng(5))
+    expect(store.getState().placement.ships).toHaveLength(5)
+    expect(store.getState().placement.selected).toBeNull()
+  })
+
+  it('resets to an empty board', () => {
+    const store = placementStore()
+    store.getState().randomizePlacement(createSeededRng(5))
+    store.getState().rotate()
+    store.getState().resetPlacement()
+    expect(store.getState().placement).toEqual({
+      ships: [],
+      selected: 'carrier',
+      orientation: 'H',
+    })
+  })
+
+  it('a new game starts the draft over', () => {
+    const store = placementStore()
+    store.getState().randomizePlacement(createSeededRng(5))
+    store.getState().newGame(2)
+    expect(store.getState().placement.ships).toEqual([])
+  })
+
+  it('ignores every placement action outside the placement phase', () => {
+    const store = playingStore()
+    const before = store.getState().placement
+    store.getState().selectShip('cruiser')
+    store.getState().rotate()
+    store.getState().randomizePlacement(createSeededRng(1))
+    store.getState().resetPlacement()
+    expect(store.getState().pickUpAt({ row: 0, col: 0 })).toBeNull()
+    expect(store.getState().placeSelected({ row: 0, col: 0 })).toEqual({
+      ok: false,
+      reason: 'no-selection',
+    })
+    expect(store.getState().placement).toEqual(before)
+  })
+
+  it('will not start the battle until the fleet is complete', () => {
+    const store = placementStore()
+    expect(store.getState().startBattleFromDraft()).toEqual({
+      ok: false,
+      reason: 'incomplete',
+    })
+    expect(store.getState().game.phase).toBe('placement')
+    store.getState().placeSelected({ row: 0, col: 0 })
+    expect(store.getState().startBattleFromDraft()).toEqual({
+      ok: false,
+      reason: 'incomplete',
+    })
+  })
+
+  it('starts the battle from a complete draft, the same way every time for one seed', () => {
+    const outcome = (seed: number) => {
+      const store = placementStore(seed)
+      store.getState().randomizePlacement(createSeededRng(99))
+      expect(store.getState().startBattleFromDraft()).toEqual({ ok: true })
+      return store.getState()
+    }
+    const a = outcome(4)
+    expect(a.game.phase).toBe('coinToss')
+    expect(a.log).toEqual([{ type: 'coinToss', first: a.game.turn }])
+    expect(outcome(4).game.boards.ai.ships).toEqual(a.game.boards.ai.ships)
+  })
+
+  it('reports a wrong phase when asked to start twice', () => {
+    const store = placementStore()
+    store.getState().randomizePlacement(createSeededRng(5))
+    store.getState().startBattleFromDraft()
+    expect(store.getState().startBattleFromDraft()).toEqual({
+      ok: false,
+      reason: 'wrong-phase',
+    })
   })
 })

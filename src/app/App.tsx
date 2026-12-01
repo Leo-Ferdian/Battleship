@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useReducedMotion } from '../animation/useReducedMotion'
 import { DevGallery, isGalleryRequested } from '../dev/devRoute'
 import { MenuScreen } from '../features/menu/MenuScreen'
-import { PlacementPlaceholder } from '../features/placement/PlacementPlaceholder'
+import { BattlePlaceholder } from '../features/battle/BattlePlaceholder'
+import { PlacementScreen } from '../features/placement/PlacementScreen'
 import { useGame, useSettings, useStores } from './stores'
 
 /** Keep i18next and the <html lang> attribute in step with the language setting. */
@@ -43,5 +44,6 @@ export function App() {
       <MenuScreen onStart={() => game.getState().newGame(Date.now() >>> 0)} />
     )
   }
-  return <PlacementPlaceholder />
+  if (phase === 'placement') return <PlacementScreen />
+  return <BattlePlaceholder />
 }

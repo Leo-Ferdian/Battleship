@@ -10,7 +10,7 @@ import {
   type ShotRecord,
 } from '../../engine'
 import { axeViolations } from '../../test/axe'
-import { createTestEnv, renderWithEnv } from '../../test/render'
+import { I18nWrap, createTestEnv, renderWithEnv } from '../../test/render'
 import { Board } from './Board'
 
 const destroyer = createShip('destroyer', { row: 0, col: 0 }, 'H')
@@ -259,5 +259,99 @@ describe('Board interaction', () => {
       />,
     )
     expect(await axeViolations(container)).toEqual([])
+  })
+})
+
+describe('Board preview and hover', () => {
+  it('draws a green preview ship, or a red one, over the grid and nothing without a preview', () => {
+    const ship = createShip('cruiser', { row: 3, col: 3 }, 'H')
+    const { container, rerender, ...env } = renderWithEnv(
+      <Board label="x" ships={[]} shots={[]} preview={{ ship, valid: true }} />,
+    )
+    const valid = container.querySelector('[data-preview="valid"]')
+    expect(
+      valid?.querySelector('[data-ship-state="previewValid"]'),
+    ).not.toBeNull()
+    expect(valid?.getAttribute('transform')).toBe('translate(120 120)')
+
+    rerender(
+      <I18nWrap env={env}>
+        <Board
+          label="x"
+          ships={[]}
+          shots={[]}
+          preview={{ ship, valid: false }}
+        />
+      </I18nWrap>,
+    )
+    expect(
+      container.querySelector(
+        '[data-preview="invalid"] [data-ship-state="previewInvalid"]',
+      ),
+    ).not.toBeNull()
+
+    rerender(
+      <I18nWrap env={env}>
+        <Board label="x" ships={[]} shots={[]} preview={null} />
+      </I18nWrap>,
+    )
+    expect(container.querySelector('[data-preview]')).toBeNull()
+  })
+
+  it('rotates a vertical preview like a placed ship', () => {
+    const ship = createShip('destroyer', { row: 0, col: 0 }, 'V')
+    const { container } = renderWithEnv(
+      <Board label="x" ships={[]} shots={[]} preview={{ ship, valid: true }} />,
+    )
+    expect(
+      container.querySelector('[data-preview]')?.getAttribute('transform'),
+    ).toContain('rotate(90)')
+  })
+
+  it('reports the cell under the pointer, and null when the pointer leaves the board', async () => {
+    const onCellHover = vi.fn<(coord: Coord | null) => void>()
+    const { container } = renderWithEnv(
+      <Board label="x" ships={[]} shots={[]} onCellHover={onCellHover} />,
+    )
+    await userEvent.hover(cellAt(container, 2, 7))
+    expect(onCellHover).toHaveBeenLastCalledWith({ row: 2, col: 7 })
+    await userEvent.unhover(cellAt(container, 2, 7))
+    expect(onCellHover).toHaveBeenLastCalledWith(null)
+  })
+
+  it('ignores the pointer moving over something that is not a cell', () => {
+    const onCellHover = vi.fn()
+    renderWithEnv(
+      <Board label="x" ships={[]} shots={[]} onCellHover={onCellHover} />,
+    )
+    fireEvent.mouseOver(screen.getByRole('group'))
+    expect(onCellHover).not.toHaveBeenCalled()
+  })
+
+  it('follows keyboard focus, and reports null only when focus leaves the board', async () => {
+    const onCellHover = vi.fn<(coord: Coord | null) => void>()
+    const { container } = renderWithEnv(
+      <>
+        <Board label="x" ships={[]} shots={[]} onCellHover={onCellHover} />
+        <button>outside</button>
+      </>,
+    )
+    cellAt(container, 0, 0).focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(onCellHover).toHaveBeenLastCalledWith({ row: 0, col: 1 })
+    expect(onCellHover).not.toHaveBeenCalledWith(null)
+    screen.getByRole('button', { name: 'outside' }).focus()
+    expect(onCellHover).toHaveBeenLastCalledWith(null)
+  })
+
+  it('works without any hover handler', async () => {
+    const { container } = renderWithEnv(
+      <Board label="x" ships={[]} shots={[]} />,
+    )
+    await userEvent.hover(cellAt(container, 1, 1))
+    await userEvent.unhover(cellAt(container, 1, 1))
+    cellAt(container, 1, 1).focus()
+    cellAt(container, 1, 1).blur()
+    expect(container.querySelectorAll('button')).toHaveLength(100)
   })
 })
