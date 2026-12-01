@@ -46,7 +46,8 @@
       "miss": "Dot: the shot missed.",
       "hit": "X mark: the shot hit.",
       "sunk": "Solid square: part of a ship that has sunk."
-    }
+    },
+    "fleetTitle": "Fleet"
   },
   "ships": {
     "carrier": "Carrier",
@@ -61,5 +62,20 @@
   },
   "placeholder": {
     "placement": "Fleet placement is not available yet. This screen is built in the next step."
+  },
+  "a11y": {
+    "cell": {
+      "empty": "{{coord}}, not fired on yet",
+      "locked": "{{coord}}, locked as target",
+      "miss": "{{coord}}, missed",
+      "hit": "{{coord}}, hit",
+      "sunk": "{{coord}}, part of a sunk {{ship}}",
+      "ownShip": "{{coord}}, your {{ship}}"
+    },
+    "ship": "{{ship}} ({{length}} cells)"
+  },
+  "view": {
+    "radar": "Enemy radar",
+    "deck": "Your deck"
   }
 }

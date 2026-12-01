@@ -1,0 +1,36 @@
+/* Each state sets three variables; every part of the ship reads them. */
+.intact,
+.previewValid {
+  --ship-main: var(--color-accent);
+  --ship-detail: var(--color-accent);
+}
+
+.sunk {
+  --ship-main: var(--color-danger);
+  --ship-detail: var(--color-bg-base);
+}
+
+.previewInvalid {
+  --ship-main: var(--color-danger);
+  --ship-detail: var(--color-danger);
+}
+
+.hull {
+  fill: var(--ship-main);
+  stroke: var(--ship-main);
+}
+
+.inner {
+  fill: none;
+  stroke: var(--ship-detail);
+}
+
+.part {
+  fill: var(--ship-detail);
+  stroke: var(--ship-detail);
+}
+
+.line {
+  fill: none;
+  stroke: var(--ship-detail);
+}
