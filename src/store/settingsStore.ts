@@ -4,8 +4,10 @@ import {
   type StateStorage,
 } from 'zustand/middleware'
 import { createStore, type StoreApi } from 'zustand/vanilla'
+import type { Language } from '../i18n'
 
-export type Language = 'id' | 'en'
+export type { Language }
+
 export type ReducedMotion = 'system' | 'on' | 'off'
 
 export interface Settings {
@@ -77,14 +79,19 @@ function sanitize(saved: unknown): Partial<Settings> {
   return clean
 }
 
-/** `getStorage` is a parameter so tests can pass a fake. By default it is the browser's localStorage. */
+/**
+ * `getStorage` is a parameter so tests can pass a fake; by default it is the browser's
+ * localStorage. `defaultLanguage` is used on the first visit, before anything is saved.
+ */
 export function createSettingsStore(
   getStorage: () => StateStorage = () => localStorage,
+  defaultLanguage: Language = DEFAULT_SETTINGS.language,
 ): SettingsStoreApi {
   return createStore<SettingsStore>()(
     persist(
       (set) => ({
         ...DEFAULT_SETTINGS,
+        language: defaultLanguage,
         setLanguage: (language) => set({ language }),
         setAutoSwitchToDeck: (autoSwitchToDeck) => set({ autoSwitchToDeck }),
         setReducedMotion: (reducedMotion) => set({ reducedMotion }),

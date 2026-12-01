@@ -1,0 +1,24 @@
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.marker {
+  width: 8px;
+  height: 8px;
+  background: var(--color-accent);
+}
+
+.ai {
+  background: var(--color-warning);
+}
+
+.text {
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
