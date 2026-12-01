@@ -1,0 +1,65 @@
+{
+  "app": {
+    "title": "BATTLESHIP"
+  },
+  "common": {
+    "close": "Close",
+    "backToMenu": "Back to menu"
+  },
+  "menu": {
+    "start": "Start game",
+    "howToPlay": "How to play",
+    "settings": "Settings",
+    "language": "Language"
+  },
+  "language": {
+    "id": "Bahasa Indonesia",
+    "en": "English",
+    "idShort": "ID",
+    "enShort": "EN"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "autoSwitch": "Switch to the Deck automatically on the computer's turn",
+    "autoSwitchHint": "The screen moves to your board while the computer fires, then returns to the radar.",
+    "reducedMotion": "Reduce motion",
+    "reducedMotionHint": "Turns off shaking, ripples, and the radar sweep.",
+    "motion": {
+      "system": "Follow system",
+      "on": "On",
+      "off": "Off"
+    }
+  },
+  "howto": {
+    "title": "How to play",
+    "goal": "Sink all of the computer's ships before all of yours are sunk.",
+    "rules": {
+      "board": "The board is 10 x 10. Columns A to J, rows 1 to 10.",
+      "fleet": "Each player has five ships: Carrier (5), Battleship (4), Cruiser (3), Submarine (3), and Destroyer (2).",
+      "placement": "Ships may touch, but they cannot overlap or leave the board.",
+      "turns": "You take turns, one shot per turn. Who goes first is decided at random.",
+      "win": "A ship is sunk once every one of its cells is hit. Whoever sinks the opponent's whole fleet first wins."
+    },
+    "markersTitle": "What the markers mean",
+    "markers": {
+      "miss": "Dot: the shot missed.",
+      "hit": "X mark: the shot hit.",
+      "sunk": "Solid square: part of a ship that has sunk."
+    }
+  },
+  "ships": {
+    "carrier": "Carrier",
+    "battleship": "Battleship",
+    "cruiser": "Cruiser",
+    "submarine": "Submarine",
+    "destroyer": "Destroyer"
+  },
+  "turn": {
+    "player": "Your turn",
+    "ai": "Computer's turn"
+  },
+  "placeholder": {
+    "placement": "Fleet placement is not available yet. This screen is built in the next step."
+  }
+}

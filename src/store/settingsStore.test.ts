@@ -37,6 +37,18 @@ describe('settingsStore', () => {
     expect(store.getState()).toMatchObject(DEFAULT_SETTINGS)
   })
 
+  it('uses the given default language on a first visit, but a saved one wins', () => {
+    const storage = memoryStorage()
+    expect(createSettingsStore(() => storage, 'en').getState().language).toBe(
+      'en',
+    )
+    const first = createSettingsStore(() => storage, 'en')
+    first.getState().setLanguage('id')
+    expect(createSettingsStore(() => storage, 'en').getState().language).toBe(
+      'id',
+    )
+  })
+
   it('saves changes and loads them again', () => {
     const storage = memoryStorage()
     const first = createSettingsStore(() => storage)

@@ -20,6 +20,27 @@ export default defineConfig([
     },
   },
   {
+    // Kata di layar harus lewat t(...) agar bisa diterjemahkan.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/**/*.test.tsx', 'src/dev/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXText[value=/[^\\s{}]/]',
+          message:
+            'Teks UI harus lewat t(...) dari i18n, bukan ditulis langsung di JSX.',
+        },
+        {
+          selector:
+            'JSXAttribute[name.name=/^(aria-label|aria-description|title|alt|placeholder)$/] > Literal',
+          message:
+            'Teks UI harus lewat t(...) dari i18n, bukan ditulis langsung di atribut.',
+        },
+      ],
+    },
+  },
+  {
     // Engine harus murni (lihat docs/TECH_SPEC.md bagian 3)
     files: ['src/engine/**/*.ts'],
     rules: {

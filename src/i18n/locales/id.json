@@ -1,0 +1,65 @@
+{
+  "app": {
+    "title": "BATTLESHIP"
+  },
+  "common": {
+    "close": "Tutup",
+    "backToMenu": "Kembali ke menu"
+  },
+  "menu": {
+    "start": "Mulai game",
+    "howToPlay": "Cara bermain",
+    "settings": "Pengaturan",
+    "language": "Bahasa"
+  },
+  "language": {
+    "id": "Bahasa Indonesia",
+    "en": "English",
+    "idShort": "ID",
+    "enShort": "EN"
+  },
+  "settings": {
+    "title": "Pengaturan",
+    "language": "Bahasa",
+    "autoSwitch": "Beralih otomatis ke Dek saat giliran komputer",
+    "autoSwitchHint": "Layar pindah ke papan Anda saat komputer menembak, lalu kembali ke radar.",
+    "reducedMotion": "Kurangi gerakan",
+    "reducedMotionHint": "Mematikan getaran, riak, dan sapuan radar.",
+    "motion": {
+      "system": "Ikuti sistem",
+      "on": "Aktif",
+      "off": "Mati"
+    }
+  },
+  "howto": {
+    "title": "Cara bermain",
+    "goal": "Tenggelamkan seluruh kapal komputer sebelum seluruh kapal Anda tenggelam.",
+    "rules": {
+      "board": "Papan berukuran 10 x 10. Kolom A sampai J, baris 1 sampai 10.",
+      "fleet": "Setiap pemain punya lima kapal: Kapal Induk (5), Kapal Perang (4), Penjelajah (3), Kapal Selam (3), dan Perusak (2).",
+      "placement": "Kapal boleh bersentuhan, tetapi tidak boleh bertumpuk atau keluar papan.",
+      "turns": "Giliran bergantian, satu tembakan per giliran. Pemain atau komputer yang mulai lebih dulu ditentukan acak.",
+      "win": "Kapal tenggelam setelah semua selnya terkena. Siapa yang menenggelamkan seluruh kapal lawan lebih dulu menang."
+    },
+    "markersTitle": "Arti penanda",
+    "markers": {
+      "miss": "Titik: tembakan meleset.",
+      "hit": "Tanda X: tembakan kena.",
+      "sunk": "Kotak penuh: bagian kapal yang sudah tenggelam."
+    }
+  },
+  "ships": {
+    "carrier": "Kapal Induk",
+    "battleship": "Kapal Perang",
+    "cruiser": "Penjelajah",
+    "submarine": "Kapal Selam",
+    "destroyer": "Perusak"
+  },
+  "turn": {
+    "player": "Giliran Anda",
+    "ai": "Giliran komputer"
+  },
+  "placeholder": {
+    "placement": "Penempatan armada belum tersedia. Layar ini dibuat di tahap berikutnya."
+  }
+}
