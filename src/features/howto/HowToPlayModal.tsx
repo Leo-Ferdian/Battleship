@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { FLEET } from '../../engine'
 import { Modal } from '../../components/Modal/Modal'
+import { ShipSprite } from '../../components/ShipSprite/ShipSprite'
 import styles from './HowToPlayModal.module.css'
 
 const RULES = ['board', 'fleet', 'placement', 'turns', 'win'] as const
@@ -62,6 +64,26 @@ export function HowToPlayModal({
       <ul className={styles['rules']}>
         {RULES.map((rule) => (
           <li key={rule}>{t(`howto.rules.${rule}`)}</li>
+        ))}
+      </ul>
+      <h3 className={styles['subtitle']}>{t('howto.fleetTitle')}</h3>
+      <ul className={styles['fleet']}>
+        {FLEET.map((ship) => (
+          <li key={ship.type}>
+            <span>
+              {t('a11y.ship', {
+                ship: t(`ships.${ship.type}`),
+                length: ship.length,
+              })}
+            </span>
+            <ShipSprite
+              type={ship.type}
+              decorative
+              {...(styles['ship'] === undefined
+                ? {}
+                : { className: styles['ship'] })}
+            />
+          </li>
         ))}
       </ul>
       <h3 className={styles['subtitle']}>{t('howto.markersTitle')}</h3>

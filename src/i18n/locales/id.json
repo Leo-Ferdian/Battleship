@@ -46,7 +46,8 @@
       "miss": "Titik: tembakan meleset.",
       "hit": "Tanda X: tembakan kena.",
       "sunk": "Kotak penuh: bagian kapal yang sudah tenggelam."
-    }
+    },
+    "fleetTitle": "Armada"
   },
   "ships": {
     "carrier": "Kapal Induk",
@@ -61,5 +62,20 @@
   },
   "placeholder": {
     "placement": "Penempatan armada belum tersedia. Layar ini dibuat di tahap berikutnya."
+  },
+  "a11y": {
+    "cell": {
+      "empty": "{{coord}}, belum ditembak",
+      "locked": "{{coord}}, terkunci sebagai target",
+      "miss": "{{coord}}, meleset",
+      "hit": "{{coord}}, kena",
+      "sunk": "{{coord}}, bagian dari {{ship}} yang tenggelam",
+      "ownShip": "{{coord}}, {{ship}} Anda"
+    },
+    "ship": "{{ship}} ({{length}} sel)"
+  },
+  "view": {
+    "radar": "Radar musuh",
+    "deck": "Dek Anda"
   }
 }

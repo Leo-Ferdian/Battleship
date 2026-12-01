@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { Suspense, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useReducedMotion } from '../animation/useReducedMotion'
+import { DevGallery, isGalleryRequested } from '../dev/devRoute'
 import { MenuScreen } from '../features/menu/MenuScreen'
 import { PlacementPlaceholder } from '../features/placement/PlacementPlaceholder'
 import { useGame, useSettings, useStores } from './stores'
@@ -28,6 +29,14 @@ export function App() {
   useReducedMotionAttribute()
   const { game } = useStores()
   const phase = useGame((state) => state.game.phase)
+
+  if (DevGallery !== null && isGalleryRequested()) {
+    return (
+      <Suspense fallback={null}>
+        <DevGallery />
+      </Suspense>
+    )
+  }
 
   if (phase === 'menu') {
     return (
