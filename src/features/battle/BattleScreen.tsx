@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useController } from '../../app/controller'
 import { matchesShortcut } from '../../app/shortcuts'
+import { WIDE_SCREEN_QUERY, useMediaQuery } from '../../app/useMediaQuery'
 import { useGame, useStores } from '../../app/stores'
 import { Board } from '../../components/Board/Board'
 import { Button } from '../../components/Button/Button'
@@ -34,6 +35,7 @@ export function BattleScreen() {
   const stats = useGame((s) => s.stats.player)
   const deckAlert = useGame((s) => s.deckAlert)
   const active = useActiveEffects()
+  const wide = useMediaQuery(WIDE_SCREEN_QUERY)
   const [blink, setBlink] = useState(false)
   const [confirmExit, setConfirmExit] = useState(false)
 
@@ -152,8 +154,6 @@ export function BattleScreen() {
       </header>
 
       <div className={styles['columns']}>
-        <FleetStatus side={view} lamps={lamps} />
-
         <div className={styles['center']}>
           <ViewSwitch
             view={view}
@@ -188,9 +188,21 @@ export function BattleScreen() {
           </div>
         </div>
 
+        {/* After the board in reading order, so the keyboard reaches Fire early. */}
         <div className={styles['side']}>
-          <CommLog events={log} />
           <FireControl target={target} dimmed={dimmed} onFire={onFire} />
+          <CommLog
+            events={log}
+            drawer={wide ? undefined : { defaultOpen: true }}
+          />
+        </div>
+
+        <div className={styles['fleet']}>
+          <FleetStatus
+            side={view}
+            lamps={lamps}
+            drawer={wide ? undefined : { defaultOpen: false }}
+          />
         </div>
       </div>
 

@@ -36,8 +36,18 @@
 .columns {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr) 280px;
+  grid-template-areas: 'fleet center side';
   gap: var(--space-5);
   align-items: start;
+}
+
+.center {
+  grid-area: center;
+  min-width: 0;
+}
+
+.fleet {
+  grid-area: fleet;
 }
 
 .center {
@@ -150,6 +160,7 @@ html[data-reduced-motion='true'] .scan::after {
 }
 
 .side {
+  grid-area: side;
   display: grid;
   gap: var(--space-4);
 }
@@ -161,8 +172,44 @@ html[data-reduced-motion='true'] .scan::after {
   margin-top: var(--space-4);
 }
 
+/* 800 a 1099 px: papan di atas, armada dan kendali berdampingan di bawahnya. */
 @media (max-width: 1099px) {
+  .screen {
+    padding: var(--space-4);
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'center center'
+      'fleet side';
+    gap: var(--space-4);
+  }
+}
+
+/* Di bawah 800 px: satu kolom, panel menjadi laci. */
+@media (max-width: 799px) {
+  .screen {
+    padding: var(--space-3);
+  }
+
+  .header {
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .stats {
+    order: 3;
+    width: 100%;
+    margin: 0;
+  }
+
   .columns {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'center'
+      'side'
+      'fleet';
+    gap: var(--space-3);
   }
 }
