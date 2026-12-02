@@ -10,8 +10,11 @@ import { TurnIndicator } from '../../components/TurnIndicator/TurnIndicator'
 import { isShipSunk, type Coord } from '../../engine'
 import { CoinTossOverlay } from './CoinTossOverlay'
 import { CommLog } from './CommLog'
+import { boardHitBy } from './boardHitBy'
+import { EffectsLayer } from './EffectsLayer'
 import { FireControl } from './FireControl'
 import { FleetStatus } from './FleetStatus'
+import { useActiveEffects } from './useActiveEffects'
 import { ViewSwitch } from './ViewSwitch'
 import { deckFleetStatus, radarFleetStatus } from './fleetLamps'
 import styles from './BattleScreen.module.css'
@@ -30,6 +33,7 @@ export function BattleScreen() {
   const log = useGame((s) => s.log)
   const stats = useGame((s) => s.stats.player)
   const deckAlert = useGame((s) => s.deckAlert)
+  const active = useActiveEffects()
   const [blink, setBlink] = useState(false)
   const [confirmExit, setConfirmExit] = useState(false)
 
@@ -116,6 +120,13 @@ export function BattleScreen() {
     [view, boards],
   )
 
+  // The ships shake when a hit lands on the board that is on screen.
+  const shownBoard = view === 'radar' ? 'ai' : 'player'
+  const shaking = active.some(
+    ({ effect }) =>
+      effect.kind === 'hit' && boardHitBy(effect.by) === shownBoard,
+  )
+
   const dimmed =
     view === 'deck' || state.turn !== 'player' || turnPhase !== 'idle'
   const accuracy =
@@ -149,24 +160,31 @@ export function BattleScreen() {
             alert={deckAlert}
             onChange={(mode) => store().setViewMode(mode)}
           />
-          <div className={styles['boardWrap']} data-blink={blink}>
-            {view === 'radar' ? (
-              <Board
-                key="radar"
-                label={t('view.radar')}
-                ships={enemySunk}
-                shots={boards.ai.incoming}
-                lockedTarget={target}
-                onCellActivate={onCellActivate}
-              />
-            ) : (
-              <Board
-                key="deck"
-                label={t('view.deck')}
-                ships={boards.player.ships}
-                shots={boards.player.incoming}
-              />
-            )}
+          {/* Keyed by view: switching remounts it, which replays the scan transition. */}
+          <div key={view} className={styles['scan']}>
+            <div
+              className={styles['boardWrap']}
+              data-blink={blink}
+              data-shake={shaking}
+            >
+              {view === 'radar' ? (
+                <Board
+                  label={t('view.radar')}
+                  ships={enemySunk}
+                  shots={boards.ai.incoming}
+                  lockedTarget={target}
+                  onCellActivate={onCellActivate}
+                  overlay={<EffectsLayer board="ai" active={active} />}
+                />
+              ) : (
+                <Board
+                  label={t('view.deck')}
+                  ships={boards.player.ships}
+                  shots={boards.player.incoming}
+                  overlay={<EffectsLayer board="player" active={active} />}
+                />
+              )}
+            </div>
           </div>
         </div>
 

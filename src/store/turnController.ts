@@ -79,8 +79,8 @@ export function createTurnController(deps: TurnControllerDeps): TurnController {
     store.getState().commitShot(next, record)
     if (record.sunk !== undefined) {
       setPhase('sinking')
-      await step({ kind: 'sink', ship: record.sunk })
-      await step({ kind: 'banner', ship: record.sunk.type })
+      await step({ kind: 'sink', ship: record.sunk, by: record.by })
+      await step({ kind: 'banner', ship: record.sunk.type, by: record.by })
     }
     if (next.phase === 'gameOver') {
       setPhase('idle')
@@ -96,9 +96,13 @@ export function createTurnController(deps: TurnControllerDeps): TurnController {
     record: ShotRecord,
   ): Promise<void> {
     setPhase('firing')
-    await step({ kind: 'missile', coord })
+    await step({ kind: 'missile', coord, by: record.by })
     setPhase('impact')
-    await step({ kind: record.outcome === 'miss' ? 'miss' : 'hit', coord })
+    await step({
+      kind: record.outcome === 'miss' ? 'miss' : 'hit',
+      coord,
+      by: record.by,
+    })
   }
 
   async function aiTurn(step: Step): Promise<void> {
@@ -169,7 +173,7 @@ export function createTurnController(deps: TurnControllerDeps): TurnController {
 
       setPhase('locking') // from here on, further input is ignored
       await run(async (step) => {
-        await step({ kind: 'lock', coord })
+        await step({ kind: 'lock', coord, by: 'player' })
         await shoot(step, coord, planned.record)
         if (await commit(step, planned)) return
         await handoffToAi(step)

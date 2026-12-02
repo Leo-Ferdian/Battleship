@@ -10,6 +10,7 @@ import {
   createInstantDirector,
   type AnimationDirector,
 } from '../animation/director'
+import { createVisualDirector } from '../animation/visualDirector'
 import {
   createSeededRng,
   huntTargetStrategy,
@@ -51,7 +52,9 @@ export function createTestEnv(
   const settings = createSettingsStore(() => storage, options.language ?? 'id')
   const game = createGameStore()
   const i18n = createI18n(settings.getState().language)
-  const director = options.director ?? createInstantDirector()
+  const director = createVisualDirector(
+    options.director ?? createInstantDirector(),
+  )
   const controller = createTurnController({
     director,
     rng: createSeededRng(1),
@@ -59,7 +62,13 @@ export function createTestEnv(
     store: game,
     getSettings: () => settings.getState(),
   })
-  return { storage, settings, game, i18n, services: { controller, director } }
+  return {
+    storage,
+    settings,
+    game,
+    i18n,
+    services: { controller, director, effects: director },
+  }
 }
 
 /** The same providers as renderWithEnv, for use with `rerender`. */

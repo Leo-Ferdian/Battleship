@@ -1,4 +1,7 @@
 .screen {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: grid;
   grid-template-rows: auto 1fr;
   gap: var(--space-4);
@@ -43,8 +46,96 @@
   justify-items: center;
 }
 
-.boardWrap {
+/* Sapuan radar di latar: kerucut tipis yang berputar pelan. */
+.screen::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 120vmax;
+  height: 120vmax;
+  margin: -60vmax 0 0 -60vmax;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 88%,
+    rgba(79, 209, 165, 0.06) 100%
+  );
+  pointer-events: none;
+  will-change: transform;
+  animation: sweep 9s linear infinite;
+}
+
+@keyframes sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Transisi saklar Radar / Dek: papan memudar masuk, garis pindai menyapu kiri ke kanan. */
+.scan {
+  position: relative;
   width: min(100%, 600px);
+  animation: scan-in var(--dur-view-switch) var(--ease-in-out) both;
+}
+
+.scan::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent calc(100% - 3px),
+    var(--color-accent) calc(100% - 3px)
+  );
+  animation: scan-bar var(--dur-view-switch) var(--ease-in-out) both;
+}
+
+@keyframes scan-in {
+  from {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes scan-bar {
+  from {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(0);
+  }
+}
+
+/* Getar kapal saat terkena. */
+.boardWrap[data-shake='true'] {
+  animation: shake 360ms linear both;
+}
+
+@keyframes shake {
+  10%,
+  50%,
+  90% {
+    transform: translate(-3px, 1px);
+  }
+  30%,
+  70% {
+    transform: translate(3px, -1px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+html[data-reduced-motion='true'] .screen::before,
+html[data-reduced-motion='true'] .scan::after {
+  display: none;
 }
 
 .boardWrap[data-blink='true'] {

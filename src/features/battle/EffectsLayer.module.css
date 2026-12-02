@@ -1,0 +1,255 @@
+/* Semua durasi memakai token --dur-* dari timings.ts, jadi sama dengan jeda giliran. */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.reticle,
+.missile,
+.impact {
+  position: absolute;
+}
+
+/* --- Reticle: lingkaran dan crosshair mengecil ke sel target --- */
+.reticle {
+  box-sizing: border-box;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  animation: reticle var(--dur-lock) var(--ease-out) both;
+}
+
+.cross {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--color-accent), var(--color-accent)) center / 2px 100%
+      no-repeat,
+    linear-gradient(var(--color-accent), var(--color-accent)) center / 100% 2px
+      no-repeat;
+}
+
+@keyframes reticle {
+  from {
+    opacity: 0;
+    transform: scale(3);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* --- Rudal: jatuh dari atas papan dengan jejak, makin cepat --- */
+.missile {
+  animation: missile var(--dur-missile) var(--ease-in) both;
+}
+
+.head {
+  position: absolute;
+  left: 38%;
+  top: 38%;
+  width: 24%;
+  height: 24%;
+  border-radius: 50%;
+  background: var(--color-flash);
+}
+
+.trail {
+  position: absolute;
+  left: 46%;
+  bottom: 50%;
+  width: 8%;
+  height: 300%;
+  background: linear-gradient(to top, var(--color-flash), transparent);
+}
+
+@keyframes missile {
+  from {
+    transform: translateY(-1000%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* --- Kena: kilatan, cincin kejut, percikan --- */
+.burst {
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--color-flash),
+    var(--color-danger) 40%,
+    transparent 70%
+  );
+  animation: burst var(--dur-hit) var(--ease-out) both;
+}
+
+@keyframes burst {
+  from {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 3px solid var(--color-danger);
+  border-radius: 50%;
+  animation: ring var(--dur-hit) var(--ease-out) both;
+}
+
+@keyframes ring {
+  from {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+.spark {
+  position: absolute;
+  left: calc(50% - 1.5px);
+  top: calc(50% - 5px);
+  width: 3px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--color-flash);
+  animation: spark var(--dur-hit) var(--ease-out) both;
+}
+
+@keyframes spark {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-170%);
+  }
+}
+
+/* --- Meleset: tiga cincin riak bergantian --- */
+.ripple {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  animation: ripple var(--dur-miss) var(--ease-out) both;
+  animation-delay: calc(var(--dur-miss) * 0.15 * var(--i));
+}
+
+@keyframes ripple {
+  from {
+    opacity: 0.9;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+/* --- Tenggelam: seluruh sel kapal berdenyut merah --- */
+.pulse {
+  position: absolute;
+  background: var(--color-danger);
+  animation: pulse var(--dur-sink) ease-in-out both;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  15%,
+  45% {
+    opacity: 0.8;
+  }
+  30%,
+  60% {
+    opacity: 0.25;
+  }
+}
+
+/* --- Banner nama kapal di tengah papan --- */
+.banner {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: banner var(--dur-banner) var(--ease-out) both;
+}
+
+.bannerText {
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-bg-panel);
+  border: var(--border-control) solid var(--color-accent);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.banner[data-side='ai'] .bannerText {
+  border-color: var(--color-danger);
+}
+
+@keyframes banner {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  12%,
+  80% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* --- Kurangi gerakan: hanya perubahan warna singkat --- */
+.flash {
+  position: absolute;
+  background: var(--color-danger);
+  animation: flash var(--flash-ms, 120ms) linear both;
+}
+
+.flash[data-kind='miss'] {
+  background: var(--color-accent);
+}
+
+@keyframes flash {
+  from {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Aturan global "kurangi gerakan" mematikan semua animasi; kilatan singkat dikecualikan. */
+html[data-reduced-motion='true'] .flash {
+  animation-duration: var(--flash-ms, 120ms) !important;
+}
