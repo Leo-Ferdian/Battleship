@@ -1,7 +1,4 @@
 .screen {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
   display: grid;
   grid-template-rows: auto 1fr;
   gap: var(--space-4);
@@ -11,28 +8,42 @@
   margin: 0 auto;
 }
 
+/* --- Bilah atas: nama layar, giliran, statistik, Menu --- */
 .header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: var(--space-5);
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border-thin) solid var(--color-line);
 }
 
 .title {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
+.headerEnd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+
 .stats {
-  margin: 0 auto 0 0;
+  margin: 0;
   color: var(--color-text-secondary);
   font-family: var(--font-mono);
   font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
+/* --- Tiga kolom: armada | layar utama | log dan kendali --- */
 .columns {
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr) 280px;
@@ -50,28 +61,62 @@
   grid-area: fleet;
 }
 
-.center {
+.side {
+  grid-area: side;
   display: grid;
   gap: var(--space-4);
-  justify-items: center;
 }
 
-/* Sapuan radar di latar: kerucut tipis yang berputar pelan. */
-.screen::before {
+/* Sapuan radar dan transisi panel kiri */
+.fleetSwap {
+  animation: fleet-swap calc(var(--dur-view-switch) / 2) var(--ease-out)
+    calc(var(--dur-view-switch) / 2) both;
+}
+
+@keyframes fleet-swap {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* --- Layar utama: bingkai konsol --- */
+.console {
+  --board-bg: rgba(11, 31, 26, 0.78);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  width: 100%;
+  max-width: 680px;
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-5) var(--space-3);
+  background: var(--color-bg-panel);
+  border: 1.5px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 48px rgba(79, 209, 165, 0.07);
+}
+
+/* Sapuan radar sebagai latar layar: kerucut tipis yang berputar pelan. */
+.console::before {
   content: '';
   position: absolute;
   z-index: -1;
   left: 50%;
   top: 50%;
-  width: 120vmax;
-  height: 120vmax;
-  margin: -60vmax 0 0 -60vmax;
+  width: 170%;
+  aspect-ratio: 1;
   border-radius: 50%;
   background: conic-gradient(
     from 0deg,
-    transparent 0 88%,
-    rgba(79, 209, 165, 0.06) 100%
+    transparent 0 86%,
+    rgba(79, 209, 165, 0.14) 100%
   );
+  transform: translate(-50%, -50%);
   pointer-events: none;
   will-change: transform;
   animation: sweep 9s linear infinite;
@@ -79,14 +124,42 @@
 
 @keyframes sweep {
   to {
-    transform: rotate(360deg);
+    transform: translate(-50%, -50%) rotate(360deg);
   }
+}
+
+/* Baut di empat sudut. Hiasan saja. */
+.bolt {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 50%;
+  background: var(--color-bg-base);
+}
+
+.bolt:nth-of-type(1) {
+  top: 7px;
+  left: 7px;
+}
+.bolt:nth-of-type(2) {
+  top: 7px;
+  right: 7px;
+}
+.bolt:nth-of-type(3) {
+  bottom: 7px;
+  left: 7px;
+}
+.bolt:nth-of-type(4) {
+  bottom: 7px;
+  right: 7px;
 }
 
 /* Transisi saklar Radar / Dek: papan memudar masuk, garis pindai menyapu kiri ke kanan. */
 .scan {
   position: relative;
-  width: min(100%, 600px);
+  /* Papan juga dibatasi tinggi layar, supaya bingkai dan saklar tidak terpotong. */
+  width: min(100%, 600px, max(320px, calc(100dvh - 250px)));
   animation: scan-in var(--dur-view-switch) var(--ease-in-out) both;
 }
 
@@ -123,6 +196,17 @@
   }
 }
 
+.boardWrap[data-blink='true'] {
+  animation: blink 200ms ease-in-out 3;
+}
+
+@keyframes blink {
+  50% {
+    outline: 2px solid var(--color-warning);
+    outline-offset: 4px;
+  }
+}
+
 /* Getar kapal saat terkena. */
 .boardWrap[data-shake='true'] {
   animation: shake 360ms linear both;
@@ -143,28 +227,6 @@
   }
 }
 
-html[data-reduced-motion='true'] .screen::before,
-html[data-reduced-motion='true'] .scan::after {
-  display: none;
-}
-
-.boardWrap[data-blink='true'] {
-  animation: blink 200ms ease-in-out 3;
-}
-
-@keyframes blink {
-  50% {
-    outline: 2px solid var(--color-warning);
-    outline-offset: 4px;
-  }
-}
-
-.side {
-  grid-area: side;
-  display: grid;
-  gap: var(--space-4);
-}
-
 .dialogActions {
   display: flex;
   gap: var(--space-3);
@@ -172,7 +234,12 @@ html[data-reduced-motion='true'] .scan::after {
   margin-top: var(--space-4);
 }
 
-/* 800 a 1099 px: papan di atas, armada dan kendali berdampingan di bawahnya. */
+html[data-reduced-motion='true'] .console::before,
+html[data-reduced-motion='true'] .scan::after {
+  display: none;
+}
+
+/* 800 sampai 1099 px: layar utama di atas, armada dan kendali berdampingan di bawahnya. */
 @media (max-width: 1099px) {
   .screen {
     padding: var(--space-4);
@@ -187,21 +254,23 @@ html[data-reduced-motion='true'] .scan::after {
   }
 }
 
-/* Di bawah 800 px: satu kolom, panel menjadi laci. */
+/* Di bawah 800 px: satu kolom, panel menjadi laci, kendali tembak naik di atas log. */
 @media (max-width: 799px) {
   .screen {
     padding: var(--space-3);
   }
 
   .header {
-    flex-wrap: wrap;
-    gap: var(--space-2) var(--space-4);
+    grid-template-columns: 1fr auto;
   }
 
-  .stats {
-    order: 3;
-    width: 100%;
-    margin: 0;
+  .headerEnd {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .console {
+    padding: var(--space-4) var(--space-3) var(--space-3);
   }
 
   .columns {
@@ -211,5 +280,14 @@ html[data-reduced-motion='true'] .scan::after {
       'side'
       'fleet';
     gap: var(--space-3);
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fireSlot {
+    order: -1;
   }
 }

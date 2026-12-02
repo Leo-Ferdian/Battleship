@@ -30,7 +30,8 @@ export function CommLog({
       <div
         ref={listRef}
         role="log"
-        aria-live="polite"
+        // Spoken by the Announcer instead, so scrolling never re-reads old lines.
+        aria-live="off"
         // Scrollable regions must be reachable by keyboard.
         tabIndex={0}
         aria-label={t('battle.log.title')}

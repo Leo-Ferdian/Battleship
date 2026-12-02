@@ -2,11 +2,20 @@ import type { TFunction } from 'i18next'
 import { formatCoord } from '../../engine'
 import type { LogEvent } from '../../store/gameStore'
 
-export type LogTone = 'normal' | 'danger' | 'warning'
+/** player: your own shots. danger: damage to you. warning: notices. normal: the rest. */
+export type LogTone = 'normal' | 'player' | 'danger' | 'warning'
 
 export interface LogLine {
   text: string
   tone: LogTone
+}
+
+/** Sinkings and the end of the game interrupt a screen reader; everything else waits its turn. */
+export function isImportantEvent(event: LogEvent): boolean {
+  return (
+    event.type === 'gameOver' ||
+    (event.type === 'shot' && event.outcome === 'sunk')
+  )
 }
 
 /** Turn one stored log event into a line of text in the current language. */
@@ -25,7 +34,11 @@ export function describeLogEvent(event: LogEvent, t: TFunction): LogLine {
         ship: event.shipType === undefined ? '' : t(`ships.${event.shipType}`),
       })
       const tone: LogTone =
-        event.by === 'ai' && event.outcome !== 'miss' ? 'danger' : 'normal'
+        event.by === 'player'
+          ? 'player'
+          : event.outcome !== 'miss'
+            ? 'danger'
+            : 'normal'
       return { text, tone }
     }
     case 'notice':

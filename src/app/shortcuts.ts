@@ -1,10 +1,10 @@
 /**
  * Keyboard shortcuts in one place. Keys are compared in lowercase.
- * `Tab` is deliberately not a shortcut: taking it over would break moving through the page
- * with the keyboard.
+ * On the battle screen `Tab` switches the view (UX_FLOW section 8). Shift+Tab and the arrow
+ * keys still move focus, and `V` does the same as `Tab`.
  */
 export const SHORTCUTS = {
-  toggleView: ['v'],
+  toggleView: ['v', 'tab'],
   fire: ['enter'],
   cancelTarget: ['escape'],
   rotate: ['r'],

@@ -6,10 +6,12 @@ import { WIDE_SCREEN_QUERY, useMediaQuery } from '../../app/useMediaQuery'
 import { useGame, useStores } from '../../app/stores'
 import { Board } from '../../components/Board/Board'
 import { Button } from '../../components/Button/Button'
+import { cx } from '../../components/cx'
 import { Modal } from '../../components/Modal/Modal'
 import { TurnIndicator } from '../../components/TurnIndicator/TurnIndicator'
 import { isShipSunk, type Coord } from '../../engine'
 import { CoinTossOverlay } from './CoinTossOverlay'
+import { Announcer } from './Announcer'
 import { CommLog } from './CommLog'
 import { boardHitBy } from './boardHitBy'
 import { EffectsLayer } from './EffectsLayer'
@@ -88,7 +90,9 @@ export function BattleScreen() {
       if (document.querySelector('dialog[open]') !== null) return
       const s = game.getState()
       if (matchesShortcut(event, 'toggleView')) {
-        if (event.repeat) return
+        // Shift+Tab stays the browser's "previous control", as in the spec.
+        if (event.shiftKey || event.repeat) return
+        if (event.key === 'Tab') event.preventDefault()
         s.setViewMode(s.viewMode === 'radar' ? 'deck' : 'radar')
       } else if (matchesShortcut(event, 'cancelTarget')) {
         s.clearTarget()
@@ -143,61 +147,70 @@ export function BattleScreen() {
       <header className={styles['header']}>
         <h1 className={styles['title']}>{t('battle.title')}</h1>
         <TurnIndicator side={state.turn} />
-        <p className={styles['stats']}>
-          {t('battle.stats.shots', { count: stats.shots })}
-          {' · '}
-          {t('battle.stats.accuracy', { value: accuracy })}
-        </p>
-        <Button variant="ghost" onClick={() => setConfirmExit(true)}>
-          {t('battle.menu')}
-        </Button>
+        <div className={styles['headerEnd']}>
+          <p className={styles['stats']}>
+            {t('battle.stats.shots', { count: stats.shots })}
+            {'  '}
+            {t('battle.stats.accuracy', { value: accuracy })}
+          </p>
+          <Button variant="ghost" onClick={() => setConfirmExit(true)}>
+            {t('battle.menu')}
+          </Button>
+        </div>
       </header>
 
       <div className={styles['columns']}>
         <div className={styles['center']}>
-          <ViewSwitch
-            view={view}
-            alert={deckAlert}
-            onChange={(mode) => store().setViewMode(mode)}
-          />
-          {/* Keyed by view: switching remounts it, which replays the scan transition. */}
-          <div key={view} className={styles['scan']}>
-            <div
-              className={styles['boardWrap']}
-              data-blink={blink}
-              data-shake={shaking}
-            >
-              {view === 'radar' ? (
-                <Board
-                  label={t('view.radar')}
-                  ships={enemySunk}
-                  shots={boards.ai.incoming}
-                  lockedTarget={target}
-                  onCellActivate={onCellActivate}
-                  overlay={<EffectsLayer board="ai" active={active} />}
-                />
-              ) : (
-                <Board
-                  label={t('view.deck')}
-                  ships={boards.player.ships}
-                  shots={boards.player.incoming}
-                  overlay={<EffectsLayer board="player" active={active} />}
-                />
-              )}
+          <div className={styles['console']}>
+            <span aria-hidden="true" className={styles['bolt']} />
+            <span aria-hidden="true" className={styles['bolt']} />
+            <span aria-hidden="true" className={styles['bolt']} />
+            <span aria-hidden="true" className={styles['bolt']} />
+            {/* Keyed by view: switching remounts it, which replays the scan transition. */}
+            <div key={view} className={styles['scan']}>
+              <div
+                className={styles['boardWrap']}
+                data-blink={blink}
+                data-shake={shaking}
+              >
+                {view === 'radar' ? (
+                  <Board
+                    label={t('view.radar')}
+                    ships={enemySunk}
+                    shots={boards.ai.incoming}
+                    lockedTarget={target}
+                    onCellActivate={onCellActivate}
+                    overlay={<EffectsLayer board="ai" active={active} />}
+                  />
+                ) : (
+                  <Board
+                    label={t('view.deck')}
+                    ships={boards.player.ships}
+                    shots={boards.player.incoming}
+                    overlay={<EffectsLayer board="player" active={active} />}
+                  />
+                )}
+              </div>
             </div>
+            <ViewSwitch
+              view={view}
+              alert={deckAlert}
+              onChange={(mode) => store().setViewMode(mode)}
+            />
           </div>
         </div>
 
-        {/* After the board in reading order, so the keyboard reaches Fire early. */}
         <div className={styles['side']}>
-          <FireControl target={target} dimmed={dimmed} onFire={onFire} />
           <CommLog
             events={log}
             drawer={wide ? undefined : { defaultOpen: true }}
           />
+          <div className={styles['fireSlot']}>
+            <FireControl target={target} dimmed={dimmed} onFire={onFire} />
+          </div>
         </div>
 
-        <div className={styles['fleet']}>
+        <div key={view} className={cx(styles['fleet'], styles['fleetSwap'])}>
           <FleetStatus
             side={view}
             lamps={lamps}
@@ -206,6 +219,7 @@ export function BattleScreen() {
         </div>
       </div>
 
+      <Announcer events={log} />
       <CoinTossOverlay />
       <Modal
         open={confirmExit}

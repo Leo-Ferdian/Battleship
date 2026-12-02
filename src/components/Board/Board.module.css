@@ -29,7 +29,7 @@
 .stack {
   position: relative;
   aspect-ratio: 1;
-  background: var(--color-bg-base);
+  background: var(--board-bg, var(--color-bg-base));
 }
 
 .layer {

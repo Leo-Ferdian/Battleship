@@ -1,21 +1,27 @@
 .panel {
+  --log-line: 28px;
   display: flex;
   flex-direction: column;
   min-height: 0;
 }
 
 .list {
-  flex: 1;
-  min-height: 120px;
-  max-height: 260px;
+  /* Lima baris terakhir terlihat, sisanya digulir. */
+  height: calc(var(--log-line) * 5);
   overflow-y: auto;
   font-family: var(--font-mono);
   font-size: 12px;
 }
 
 .line {
-  padding: var(--space-1) 0;
+  min-height: var(--log-line);
+  display: flex;
+  align-items: center;
   border-bottom: var(--border-thin) solid var(--color-line);
+}
+
+.line[data-tone='player'] {
+  color: var(--color-text-secondary);
 }
 
 .line[data-tone='danger'] {

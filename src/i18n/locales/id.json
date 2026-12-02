@@ -127,7 +127,7 @@
     "shipLength": "{{ship}} ({{length}})"
   },
   "battle": {
-    "title": "Pertempuran",
+    "title": "CIC / Pertempuran",
     "menu": "Menu",
     "stats": {
       "shots": "Tembakan {{count}}",
@@ -136,8 +136,8 @@
       "none": "—"
     },
     "fleet": {
-      "radar": "Armada musuh",
-      "deck": "Armada Anda",
+      "radar": "Lawan tersisa",
+      "deck": "Kondisi kapal Anda",
       "afloat": "Belum tenggelam",
       "intact": "Utuh",
       "sunk": "Tenggelam",
