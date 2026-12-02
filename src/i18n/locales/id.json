@@ -196,5 +196,18 @@
       "player": "Semua kapal musuh tenggelam. Anda menang!",
       "ai": "Semua kapal Anda tenggelam. Anda kalah."
     }
+  },
+  "result": {
+    "win": "Kemenangan",
+    "lose": "Kekalahan",
+    "winText": "Seluruh kapal komputer berhasil Anda tenggelamkan.",
+    "loseText": "Seluruh kapal Anda tenggelam.",
+    "shots": "Tembakan",
+    "hits": "Kena",
+    "accuracy": "Akurasi",
+    "shipsLeft": "Kapal Anda tersisa",
+    "ofTotal": "{{count}} dari {{total}}",
+    "playAgain": "Main lagi",
+    "boardLabel": "Papan musuh, terbuka"
   }
 }
