@@ -14,6 +14,9 @@ export interface TimedDirectorOptions {
 /** Effects last this fraction as long when motion is reduced. Waits keep their length. */
 const REDUCED_MOTION_FACTOR = 0.25
 
+/** The banner carries the news when the animation is gone, so it stays on screen longer. */
+const REDUCED_MOTION_BANNER_FACTOR = 0.6
+
 interface Pending {
   timer: ReturnType<typeof setTimeout>
   resolve: () => void
@@ -37,7 +40,10 @@ export function createTimedDirector({
       const base = effect.kind === 'wait' ? effect.ms : durations[effect.kind]
       const ms =
         effect.kind !== 'wait' && isReducedMotion()
-          ? base * REDUCED_MOTION_FACTOR
+          ? base *
+            (effect.kind === 'banner'
+              ? REDUCED_MOTION_BANNER_FACTOR
+              : REDUCED_MOTION_FACTOR)
           : base
       return new Promise<void>((resolve, reject) => {
         const entry: Pending = {

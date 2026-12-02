@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isAbortError } from './director'
 import { createTimedDirector } from './timedDirector'
-import { PLACEHOLDER_EFFECT_MS } from './timings'
+import { EFFECT_MS } from './timings'
 
 describe('createTimedDirector', () => {
   beforeEach(() => vi.useFakeTimers())
@@ -10,7 +10,7 @@ describe('createTimedDirector', () => {
   function setup(reduced = false) {
     let isReduced = reduced
     const director = createTimedDirector({
-      durations: PLACEHOLDER_EFFECT_MS,
+      durations: EFFECT_MS,
       isReducedMotion: () => isReduced,
     })
     return {
@@ -32,9 +32,9 @@ describe('createTimedDirector', () => {
     const { director } = setup()
     const done = vi.fn()
     void director
-      .play({ kind: 'missile', coord: { row: 0, col: 0 } })
+      .play({ kind: 'missile', coord: { row: 0, col: 0 }, by: 'player' })
       .then(done)
-    await vi.advanceTimersByTimeAsync(PLACEHOLDER_EFFECT_MS.missile - 1)
+    await vi.advanceTimersByTimeAsync(EFFECT_MS.missile - 1)
     expect(done).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(1)
     expect(done).toHaveBeenCalledOnce()
@@ -55,10 +55,14 @@ describe('createTimedDirector', () => {
     const effectDone = vi.fn()
     const waitDone = vi.fn()
     void director
-      .play({ kind: 'sink', ship: { type: 'destroyer', cells: [] } })
+      .play({
+        kind: 'sink',
+        ship: { type: 'destroyer', cells: [] },
+        by: 'player',
+      })
       .then(effectDone)
     void director.play({ kind: 'wait', ms: 1000 }).then(waitDone)
-    await vi.advanceTimersByTimeAsync(PLACEHOLDER_EFFECT_MS.sink * 0.25)
+    await vi.advanceTimersByTimeAsync(EFFECT_MS.sink * 0.25)
     expect(effectDone).toHaveBeenCalledOnce()
     expect(waitDone).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(1000)
@@ -69,15 +73,21 @@ describe('createTimedDirector', () => {
     const { director, setReduced } = setup(false)
     setReduced(true)
     const done = vi.fn()
-    void director.play({ kind: 'banner', ship: 'cruiser' }).then(done)
-    await vi.advanceTimersByTimeAsync(PLACEHOLDER_EFFECT_MS.banner * 0.25)
+    void director
+      .play({ kind: 'banner', ship: 'cruiser', by: 'player' })
+      .then(done)
+    await vi.advanceTimersByTimeAsync(EFFECT_MS.banner * 0.6)
     expect(done).toHaveBeenCalledOnce()
   })
 
   it('cancelAll rejects everything pending with an AbortError and stops the timers', async () => {
     const { director } = setup()
     const first = director.play({ kind: 'wait', ms: 500 })
-    const second = director.play({ kind: 'lock', coord: { row: 1, col: 1 } })
+    const second = director.play({
+      kind: 'lock',
+      coord: { row: 1, col: 1 },
+      by: 'player',
+    })
     const errors: unknown[] = []
     first.catch((e: unknown) => errors.push(e))
     second.catch((e: unknown) => errors.push(e))

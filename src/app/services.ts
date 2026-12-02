@@ -1,5 +1,6 @@
 import { createTimedDirector } from '../animation/timedDirector'
-import { PLACEHOLDER_EFFECT_MS } from '../animation/timings'
+import { EFFECT_MS } from '../animation/timings'
+import { createVisualDirector } from '../animation/visualDirector'
 import {
   resolveReducedMotion,
   systemPrefersReducedMotion,
@@ -16,14 +17,15 @@ export function createServices(
   seed: number = Date.now() >>> 0,
 ): Controller {
   const { settings, game } = stores
-  const director = createTimedDirector({
-    durations: PLACEHOLDER_EFFECT_MS,
+  const timed = createTimedDirector({
+    durations: EFFECT_MS,
     isReducedMotion: () =>
       resolveReducedMotion(
         settings.getState().reducedMotion,
         systemPrefersReducedMotion(),
       ),
   })
+  const director = createVisualDirector(timed)
   const controller = createTurnController({
     director,
     rng: createSeededRng(seed),
@@ -31,5 +33,5 @@ export function createServices(
     store: game,
     getSettings: () => settings.getState(),
   })
-  return { controller, director }
+  return { controller, director, effects: director }
 }

@@ -1,12 +1,15 @@
 import type { Coord, ShipType, Side } from '../engine'
 
-/** Something the screen can play: a lock-on, a missile, a hit, and so on. */
+/**
+ * Something the screen can play: a lock-on, a missile, a hit, and so on. `by` is who fired;
+ * the effect is drawn on the other side's board.
+ */
 export type Effect =
-  | { kind: 'lock'; coord: Coord }
-  | { kind: 'missile'; coord: Coord }
-  | { kind: 'hit' | 'miss'; coord: Coord }
-  | { kind: 'sink'; ship: { type: ShipType; cells: Coord[] } }
-  | { kind: 'banner'; ship: ShipType }
+  | { kind: 'lock'; coord: Coord; by: Side }
+  | { kind: 'missile'; coord: Coord; by: Side }
+  | { kind: 'hit' | 'miss'; coord: Coord; by: Side }
+  | { kind: 'sink'; ship: { type: ShipType; cells: Coord[] }; by: Side }
+  | { kind: 'banner'; ship: ShipType; by: Side }
   | { kind: 'coin'; first: Side }
   | { kind: 'wait'; ms: number }
 
