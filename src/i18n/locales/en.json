@@ -196,5 +196,18 @@
       "player": "All enemy ships sunk. You win!",
       "ai": "All your ships sunk. You lose."
     }
+  },
+  "result": {
+    "win": "Victory",
+    "lose": "Defeat",
+    "winText": "You sank the whole enemy fleet.",
+    "loseText": "Your whole fleet was sunk.",
+    "shots": "Shots",
+    "hits": "Hits",
+    "accuracy": "Accuracy",
+    "shipsLeft": "Your ships left",
+    "ofTotal": "{{count}} of {{total}}",
+    "playAgain": "Play again",
+    "boardLabel": "Enemy board, revealed"
   }
 }

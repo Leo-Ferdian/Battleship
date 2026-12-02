@@ -4,6 +4,7 @@ import { useReducedMotion } from '../animation/useReducedMotion'
 import { DevGallery, isGalleryRequested } from '../dev/devRoute'
 import { MenuScreen } from '../features/menu/MenuScreen'
 import { BattleScreen } from '../features/battle/BattleScreen'
+import { ResultScreen } from '../features/result/ResultScreen'
 import { PlacementScreen } from '../features/placement/PlacementScreen'
 import { useGame, useSettings, useStores } from './stores'
 
@@ -30,6 +31,7 @@ export function App() {
   useReducedMotionAttribute()
   const { game } = useStores()
   const phase = useGame((state) => state.game.phase)
+  const turnPhase = useGame((state) => state.turnPhase)
 
   if (DevGallery !== null && isGalleryRequested()) {
     return (
@@ -45,5 +47,7 @@ export function App() {
     )
   }
   if (phase === 'placement') return <PlacementScreen />
+  // The battle screen stays up until the last sinking has finished playing.
+  if (phase === 'gameOver' && turnPhase === 'idle') return <ResultScreen />
   return <BattleScreen />
 }
