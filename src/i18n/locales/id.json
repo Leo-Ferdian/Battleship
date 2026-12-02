@@ -61,7 +61,7 @@
     "ai": "Giliran komputer"
   },
   "placeholder": {
-    "placement": "Penempatan armada belum tersedia. Layar ini dibuat di tahap berikutnya."
+    "battle": "Layar pertempuran belum tersedia. Layar ini dibuat di tahap berikutnya."
   },
   "a11y": {
     "cell": {
@@ -77,5 +77,54 @@
   "view": {
     "radar": "Radar musuh",
     "deck": "Dek Anda"
+  },
+  "placement": {
+    "title": "Penempatan armada",
+    "fleet": "Armada",
+    "hintsTitle": "Petunjuk",
+    "counter": "Terpasang: {{count}}/{{total}}",
+    "status": {
+      "placed": "Terpasang",
+      "notPlaced": "Belum dipasang",
+      "selected": "Dipilih"
+    },
+    "orientation": {
+      "H": "mendatar",
+      "V": "tegak"
+    },
+    "actions": {
+      "rotate": "Rotasi",
+      "random": "Acak",
+      "reset": "Reset",
+      "start": "Mulai",
+      "rotateWith": "Rotasi ({{orientation}})"
+    },
+    "hints": {
+      "select": "Pilih kapal di daftar, lalu klik sel untuk menaruhnya.",
+      "rotate": "Tekan R atau klik kanan untuk memutar kapal.",
+      "move": "Klik kapal yang sudah terpasang untuk mengangkat dan memindahkannya.",
+      "keyboard": "Dengan keyboard: tombol panah menggeser pratinjau, Enter menaruh kapal."
+    },
+    "message": {
+      "incomplete": "Tempatkan semua kapal dulu.",
+      "outOfBounds": "Kapal keluar dari papan. Coba tempat lain.",
+      "overlap": "Kapal menumpuk kapal lain. Coba tempat lain.",
+      "placed": "{{ship}} terpasang di {{coord}}.",
+      "pickedUp": "{{ship}} diangkat. Pilih tempat baru.",
+      "allPlaced": "Semua kapal terpasang. Tekan Mulai.",
+      "randomized": "Armada diacak.",
+      "reset": "Papan dikosongkan."
+    },
+    "preview": {
+      "none": "Arahkan ke papan untuk melihat pratinjau.",
+      "ok": "{{ship}} di {{coord}}, {{orientation}}: bisa ditempatkan",
+      "outOfBounds": "{{ship}} di {{coord}}, {{orientation}}: keluar dari papan",
+      "overlap": "{{ship}} di {{coord}}, {{orientation}}: menumpuk kapal lain",
+      "occupied": "{{coord}}: ada kapal, klik untuk mengangkatnya",
+      "nothingSelected": "Tidak ada kapal terpilih.",
+      "line": "Pratinjau: {{detail}}"
+    },
+    "boardLabel": "Papan penempatan Anda",
+    "shipLength": "{{ship}} ({{length}})"
   }
 }

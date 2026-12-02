@@ -24,10 +24,13 @@ describe('App: menu', () => {
     expect(await axeViolations(container)).toEqual([])
   })
 
-  it('starts a new game and can go back to the menu', async () => {
+  it('starts a new game on the placement screen and can go back to the menu', async () => {
     const { game } = renderWithEnv(<App />)
     await userEvent.click(screen.getByRole('button', { name: 'Mulai game' }))
     expect(game.getState().game.phase).toBe('placement')
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Penempatan armada' }),
+    ).toBeTruthy()
     await userEvent.click(
       screen.getByRole('button', { name: 'Kembali ke menu' }),
     )

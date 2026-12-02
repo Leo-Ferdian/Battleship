@@ -4,7 +4,9 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type FocusEvent,
   type KeyboardEvent,
+  type MouseEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -40,6 +42,13 @@ export interface BoardProps {
   lockedTarget?: Coord | null
   /** Click, Enter, or Space on a cell. Leave out for a read-only board. */
   onCellActivate?: (coord: Coord) => void
+  /**
+   * Called with the cell under the pointer or the keyboard focus, and with null when both
+   * have left the board. Used by placement to move the preview.
+   */
+  onCellHover?: (coord: Coord | null) => void
+  /** A ship to draw as a placement preview: green if it can go there, red if not. */
+  preview?: { ship: PlacedShip; valid: boolean } | null
   size?: number
   className?: string
 }
@@ -69,6 +78,8 @@ export function Board({
   shots,
   lockedTarget = null,
   onCellActivate,
+  onCellHover,
+  preview = null,
   size = BOARD_SIZE,
   className,
 }: BoardProps) {
@@ -95,11 +106,17 @@ export function Board({
     return { shotAt, sunkShipAt, ownShipAt, sunkShips, wholeShips }
   }, [ships, shots, size])
 
-  const onFocusCell = useCallback((coord: Coord) => {
-    setFocused((current) =>
-      current.row === coord.row && current.col === coord.col ? current : coord,
-    )
-  }, [])
+  const onFocusCell = useCallback(
+    (coord: Coord) => {
+      setFocused((current) =>
+        current.row === coord.row && current.col === coord.col
+          ? current
+          : coord,
+      )
+      onCellHover?.(coord)
+    },
+    [onCellHover],
+  )
 
   const onActivate = useCallback(
     (coord: Coord) => onCellActivate?.(coord),
@@ -123,6 +140,21 @@ export function Board({
     return own
       ? t('a11y.cell.ownShip', { coord: where, ship: t(`ships.${own}`) })
       : t('a11y.cell.empty', { coord: where })
+  }
+
+  function onPointerOver(event: MouseEvent<HTMLDivElement>) {
+    if (!(event.target instanceof Element)) return
+    const button = event.target.closest<HTMLElement>('button[data-row]')
+    if (button === null) return
+    onCellHover?.({
+      row: Number(button.dataset['row']),
+      col: Number(button.dataset['col']),
+    })
+  }
+
+  function onBlur(event: FocusEvent<HTMLDivElement>) {
+    // Focus moving between cells is not leaving the board.
+    if (!event.currentTarget.contains(event.relatedTarget)) onCellHover?.(null)
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -178,6 +210,20 @@ export function Board({
               <ShipGlyph type={ship.type} cell={CELL_UNITS} state="intact" />
             </g>
           ))}
+          {preview !== null && (
+            <g
+              transform={shipTransform(preview.ship)}
+              opacity={0.9}
+              pointerEvents="none"
+              data-preview={preview.valid ? 'valid' : 'invalid'}
+            >
+              <ShipGlyph
+                type={preview.ship.type}
+                cell={CELL_UNITS}
+                state={preview.valid ? 'previewValid' : 'previewInvalid'}
+              />
+            </g>
+          )}
         </svg>
 
         <div
@@ -186,6 +232,9 @@ export function Board({
           aria-label={label}
           className={cx(styles['layer'], styles['grid'])}
           onKeyDown={onKeyDown}
+          onMouseOver={onPointerOver}
+          onMouseLeave={() => onCellHover?.(null)}
+          onBlur={onBlur}
         >
           {allCoords(size).map((coord) => {
             const key = coordKey(coord)

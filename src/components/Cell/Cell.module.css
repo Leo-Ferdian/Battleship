@@ -16,7 +16,7 @@
 }
 
 .interactive:hover {
-  background: var(--color-bg-raised);
+  background: var(--color-hover-wash);
   box-shadow: inset 0 0 0 1px var(--color-line-strong);
 }
 

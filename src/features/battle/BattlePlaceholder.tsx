@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { useStores } from '../../app/stores'
 import { Button } from '../../components/Button/Button'
 
-/** Stands in for the placement screen until it is built. */
-export function PlacementPlaceholder() {
+/** Stands in for the battle screen until it is built (next step). */
+export function BattlePlaceholder() {
   const { t } = useTranslation()
   const { game } = useStores()
   return (
@@ -16,7 +16,7 @@ export function PlacementPlaceholder() {
         alignContent: 'center',
       }}
     >
-      <p>{t('placeholder.placement')}</p>
+      <p>{t('placeholder.battle')}</p>
       <Button onClick={() => game.getState().exitToMenu()}>
         {t('common.backToMenu')}
       </Button>
