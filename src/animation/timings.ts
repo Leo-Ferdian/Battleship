@@ -36,16 +36,16 @@ export function applyMotionTokens(target: StyleTarget): void {
   }
 }
 
-/**
- * Short stand-in durations used until the real animations exist (step M7). They keep the
- * game readable: long enough to follow, short enough not to feel stuck.
- */
-export const PLACEHOLDER_EFFECT_MS = {
-  lock: 200,
-  missile: 300,
-  hit: 300,
-  miss: 300,
-  sink: 700,
-  banner: 700,
-  coin: 1200,
+/** How long each effect plays, taken from the motion durations above. */
+export const EFFECT_MS = {
+  lock: MOTION_MS.lock,
+  missile: MOTION_MS.missile,
+  hit: MOTION_MS.hit,
+  miss: MOTION_MS.miss,
+  sink: MOTION_MS.sink,
+  banner: MOTION_MS.banner,
+  coin: MOTION_MS.coin,
 } as const
+
+/** With reduced motion the effects are replaced by a short colour change under this length. */
+export const REDUCED_FLASH_MS = 120

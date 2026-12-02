@@ -1,0 +1,21 @@
+.coin {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto var(--space-4);
+  border: 3px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-bg-raised);
+  animation: toss var(--dur-coin) var(--ease-in-out) both;
+}
+
+@keyframes toss {
+  from {
+    transform: translateY(0) rotateY(0);
+  }
+  50% {
+    transform: translateY(-24px) rotateY(540deg);
+  }
+  to {
+    transform: translateY(0) rotateY(1080deg);
+  }
+}

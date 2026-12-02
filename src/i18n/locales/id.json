@@ -209,5 +209,9 @@
     "ofTotal": "{{count}} dari {{total}}",
     "playAgain": "Main lagi",
     "boardLabel": "Papan musuh, terbuka"
+  },
+  "banner": {
+    "player": "{{ship}} musuh tenggelam!",
+    "ai": "{{ship}} Anda tenggelam!"
   }
 }

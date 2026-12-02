@@ -48,3 +48,9 @@
 .overlay {
   pointer-events: none;
 }
+
+.effects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

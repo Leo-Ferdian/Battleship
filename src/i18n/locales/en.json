@@ -209,5 +209,9 @@
     "ofTotal": "{{count}} of {{total}}",
     "playAgain": "Play again",
     "boardLabel": "Enemy board, revealed"
+  },
+  "banner": {
+    "player": "Enemy {{ship}} sunk!",
+    "ai": "Your {{ship}} sunk!"
   }
 }

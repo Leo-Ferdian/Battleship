@@ -7,6 +7,7 @@ import {
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -49,6 +50,8 @@ export interface BoardProps {
   onCellHover?: (coord: Coord | null) => void
   /** A ship to draw as a placement preview: green if it can go there, red if not. */
   preview?: { ship: PlacedShip; valid: boolean } | null
+  /** Decoration drawn over the whole board that never catches clicks (battle effects). */
+  overlay?: ReactNode
   size?: number
   className?: string
 }
@@ -80,6 +83,7 @@ export function Board({
   onCellActivate,
   onCellHover,
   preview = null,
+  overlay = null,
   size = BOARD_SIZE,
   className,
 }: BoardProps) {
@@ -280,6 +284,8 @@ export function Board({
             </g>
           ))}
         </svg>
+
+        {overlay !== null && <div className={styles['effects']}>{overlay}</div>}
       </div>
     </div>
   )
