@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useReducedMotion } from '../animation/useReducedMotion'
 import { DevGallery, isGalleryRequested } from '../dev/devRoute'
 import { MenuScreen } from '../features/menu/MenuScreen'
-import { BattlePlaceholder } from '../features/battle/BattlePlaceholder'
+import { BattleScreen } from '../features/battle/BattleScreen'
 import { PlacementScreen } from '../features/placement/PlacementScreen'
 import { useGame, useSettings, useStores } from './stores'
 
@@ -45,5 +45,5 @@ export function App() {
     )
   }
   if (phase === 'placement') return <PlacementScreen />
-  return <BattlePlaceholder />
+  return <BattleScreen />
 }

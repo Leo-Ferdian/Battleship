@@ -14,7 +14,8 @@ export function resolveReducedMotion(
 
 const QUERY = '(prefers-reduced-motion: reduce)'
 
-function systemPrefersReducedMotion(): boolean {
+/** What the operating system asks for right now. */
+export function systemPrefersReducedMotion(): boolean {
   return (
     typeof window.matchMedia === 'function' && window.matchMedia(QUERY).matches
   )

@@ -35,3 +35,17 @@ export function applyMotionTokens(target: StyleTarget): void {
     target.setProperty(tokenName(key), `${ms}ms`)
   }
 }
+
+/**
+ * Short stand-in durations used until the real animations exist (step M7). They keep the
+ * game readable: long enough to follow, short enough not to feel stuck.
+ */
+export const PLACEHOLDER_EFFECT_MS = {
+  lock: 200,
+  missile: 300,
+  hit: 300,
+  miss: 300,
+  sink: 700,
+  banner: 700,
+  coin: 1200,
+} as const

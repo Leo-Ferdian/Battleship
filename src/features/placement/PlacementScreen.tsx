@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { matchesShortcut } from '../../app/shortcuts'
 import { useGame, useStores } from '../../app/stores'
 import { Board } from '../../components/Board/Board'
 import { Button } from '../../components/Button/Button'
@@ -54,7 +55,7 @@ export function PlacementScreen({
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (
-        event.key.toLowerCase() !== 'r' ||
+        !matchesShortcut(event, 'rotate') ||
         event.ctrlKey ||
         event.metaKey ||
         event.altKey

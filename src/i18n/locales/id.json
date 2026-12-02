@@ -60,9 +60,6 @@
     "player": "Giliran Anda",
     "ai": "Giliran komputer"
   },
-  "placeholder": {
-    "battle": "Layar pertempuran belum tersedia. Layar ini dibuat di tahap berikutnya."
-  },
   "a11y": {
     "cell": {
       "empty": "{{coord}}, belum ditembak",
@@ -76,7 +73,9 @@
   },
   "view": {
     "radar": "Radar musuh",
-    "deck": "Dek Anda"
+    "deck": "Dek Anda",
+    "label": "Tampilan layar",
+    "alert": "Komputer menembak saat Anda melihat radar. Cek Dek Anda."
   },
   "placement": {
     "title": "Penempatan armada",
@@ -126,5 +125,76 @@
     },
     "boardLabel": "Papan penempatan Anda",
     "shipLength": "{{ship}} ({{length}})"
+  },
+  "battle": {
+    "title": "Pertempuran",
+    "menu": "Menu",
+    "stats": {
+      "shots": "Tembakan {{count}}",
+      "accuracy": "Akurasi {{value}}",
+      "percent": "{{value}}%",
+      "none": "—"
+    },
+    "fleet": {
+      "radar": "Armada musuh",
+      "deck": "Armada Anda",
+      "afloat": "Belum tenggelam",
+      "intact": "Utuh",
+      "sunk": "Tenggelam",
+      "damage": "Rusak {{hits}}/{{length}}",
+      "remaining": "Kapal tersisa: {{count}}/{{total}}"
+    },
+    "log": {
+      "title": "Log komunikasi"
+    }
+  },
+  "fire": {
+    "title": "Kendali tembak",
+    "target": "Target",
+    "none": "—",
+    "button": "Tembak",
+    "hint": "Klik sel untuk mengunci target. Klik lagi, tekan Enter, atau Tembak untuk menembak. Esc membatalkan."
+  },
+  "coin": {
+    "title": "Undian giliran",
+    "player": "Anda menembak lebih dulu.",
+    "ai": "Komputer menembak lebih dulu.",
+    "hint": "Tekan Esc atau Lewati untuk langsung mulai.",
+    "skip": "Lewati"
+  },
+  "exit": {
+    "title": "Keluar dari permainan?",
+    "body": "Permainan yang sedang berjalan akan hilang.",
+    "stay": "Lanjut bermain",
+    "leave": "Keluar"
+  },
+  "log": {
+    "coinToss": {
+      "player": "Undian: Anda menembak lebih dulu",
+      "ai": "Undian: komputer menembak lebih dulu"
+    },
+    "targetLocked": "Target terkunci: {{coord}}",
+    "shot": {
+      "player": {
+        "miss": "Anda > {{coord}} meleset",
+        "hit": "Anda > {{coord}} kena",
+        "sunk": "Anda > {{coord}} kena, {{ship}} musuh tenggelam"
+      },
+      "ai": {
+        "miss": "Musuh > {{coord}} meleset",
+        "hit": "Musuh > {{coord}} mengenai kapal Anda",
+        "sunk": "Musuh > {{coord}} kena, {{ship}} Anda tenggelam"
+      }
+    },
+    "notice": {
+      "selectTargetFirst": "Pilih target dulu",
+      "alreadyShot": "{{coord}} sudah ditembak",
+      "attackedWhileRadar": "Peringatan: komputer menembak. Cek Dek Anda.",
+      "placeAllShips": "Tempatkan semua kapal dulu"
+    },
+    "gameOver": {
+      "player": "Semua kapal musuh tenggelam. Anda menang!",
+      "ai": "Semua kapal Anda tenggelam. Anda kalah."
+    }
   }
 }

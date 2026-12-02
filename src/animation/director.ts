@@ -15,6 +15,8 @@ export interface AnimationDirector {
   play(effect: Effect): Promise<void>
   /** Stops everything that is playing or waiting. */
   cancelAll(): void
+  /** Finishes a skippable effect early (the coin toss). Does nothing if none is playing. */
+  skip(): void
 }
 
 /** Thrown (as a rejection) when work is cancelled on purpose. It is not a bug. */
@@ -42,6 +44,9 @@ export function createInstantDirector(): AnimationDirector & {
     },
     cancelAll() {
       // Nothing is ever pending, so there is nothing to cancel.
+    },
+    skip() {
+      // Nothing is ever pending, so there is nothing to skip.
     },
   }
 }

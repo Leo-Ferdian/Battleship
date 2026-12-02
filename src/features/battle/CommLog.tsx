@@ -1,0 +1,42 @@
+import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+import { ConsolePanel } from '../../components/ConsolePanel/ConsolePanel'
+import type { LogEvent } from '../../store/gameStore'
+import { describeLogEvent } from './logText'
+import styles from './CommLog.module.css'
+
+/** The radio log. New lines are announced politely and the list stays scrolled to the end. */
+export function CommLog({ events }: { events: readonly LogEvent[] }) {
+  const { t } = useTranslation()
+  const listRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const list = listRef.current
+    if (list !== null) list.scrollTop = list.scrollHeight
+  }, [events.length])
+
+  return (
+    <ConsolePanel title={t('battle.log.title')} className={styles['panel']}>
+      <div
+        ref={listRef}
+        role="log"
+        aria-live="polite"
+        // Scrollable regions must be reachable by keyboard.
+        tabIndex={0}
+        aria-label={t('battle.log.title')}
+        className={styles['list']}
+      >
+        <ol className={styles['items']}>
+          {events.map((event, index) => {
+            const line = describeLogEvent(event, t)
+            return (
+              <li key={index} className={styles['line']} data-tone={line.tone}>
+                {line.text}
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+    </ConsolePanel>
+  )
+}
