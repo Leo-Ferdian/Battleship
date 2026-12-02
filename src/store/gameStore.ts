@@ -54,11 +54,12 @@ export type LogEvent =
       /** Only present when the shot sank a ship. */
       shipType?: ShipType
     }
-  | {
-      type: 'notice'
-      code: 'alreadyShot' | 'placeAllShips' | 'attackedWhileRadar'
-    }
+  | { type: 'targetLocked'; coord: Coord }
+  | { type: 'notice'; code: NoticeCode; coord?: Coord }
   | { type: 'gameOver'; winner: Side }
+
+export type NoticeCode =
+  'alreadyShot' | 'placeAllShips' | 'attackedWhileRadar' | 'selectTargetFirst'
 
 export interface SideStats {
   shots: number
@@ -82,6 +83,8 @@ export interface GameStoreState {
   lockedTarget: Coord | null
   log: LogEvent[]
   stats: Record<Side, SideStats>
+  /** The computer shot while the player was looking at the radar. Cleared on the deck. */
+  deckAlert: boolean
 }
 
 export type LockError = 'not-your-turn' | 'busy' | ShotError
@@ -124,7 +127,9 @@ export interface GameStoreActions {
   /** Mark a cell on the enemy board as the next target. */
   lockTarget(coord: Coord): LockResult
   clearTarget(): void
-  addNotice(code: 'alreadyShot' | 'placeAllShips' | 'attackedWhileRadar'): void
+  addNotice(code: NoticeCode, coord?: Coord): void
+  /** Light the warning lamp on the view switch. */
+  raiseDeckAlert(): void
   /** Used by the turn controller. */
   setTurnPhase(phase: TurnPhase): void
   /** Used by the turn controller: save a finished shot to the game, the log, and the stats. */
@@ -147,6 +152,7 @@ function initialState(): GameStoreState {
     lockedTarget: null,
     log: [],
     stats: { player: { shots: 0, hits: 0 }, ai: { shots: 0, hits: 0 } },
+    deckAlert: false,
   }
 }
 
@@ -280,7 +286,11 @@ export function createGameStore(): GameStoreApi {
     },
 
     setViewMode(mode) {
-      set({ viewMode: mode })
+      set(
+        mode === 'deck'
+          ? { viewMode: mode, deckAlert: false }
+          : { viewMode: mode },
+      )
     },
 
     lockTarget(coord) {
@@ -293,10 +303,14 @@ export function createGameStore(): GameStoreApi {
         return { ok: false, reason: 'out-of-bounds' }
       }
       if (shotAt(game.boards.ai, coord) !== undefined) {
-        get().addNotice('alreadyShot')
+        get().addNotice('alreadyShot', coord)
         return { ok: false, reason: 'already-shot' }
       }
-      set({ lockedTarget: { row: coord.row, col: coord.col } })
+      const target = { row: coord.row, col: coord.col }
+      set((state) => ({
+        lockedTarget: target,
+        log: [...state.log, { type: 'targetLocked', coord: target }],
+      }))
       return { ok: true }
     },
 
@@ -304,8 +318,16 @@ export function createGameStore(): GameStoreApi {
       set({ lockedTarget: null })
     },
 
-    addNotice(code) {
-      set((state) => ({ log: [...state.log, { type: 'notice', code }] }))
+    addNotice(code, coord) {
+      const event: LogEvent =
+        coord === undefined
+          ? { type: 'notice', code }
+          : { type: 'notice', code, coord }
+      set((state) => ({ log: [...state.log, event] }))
+    },
+
+    raiseDeckAlert() {
+      set({ deckAlert: true })
     },
 
     setTurnPhase(phase) {

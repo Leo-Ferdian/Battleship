@@ -128,6 +128,7 @@ describe('gameStore: lockTarget', () => {
     expect(store.getState().log.at(-1)).toEqual({
       type: 'notice',
       code: 'alreadyShot',
+      coord: { row: 0, col: 0 },
     })
   })
 
@@ -405,5 +406,35 @@ describe('gameStore: placement', () => {
       ok: false,
       reason: 'wrong-phase',
     })
+  })
+})
+
+describe('gameStore: log and alert details', () => {
+  it('logs the target when it is locked', () => {
+    const store = playingStore()
+    store.getState().lockTarget({ row: 3, col: 4 })
+    expect(store.getState().log.at(-1)).toEqual({
+      type: 'targetLocked',
+      coord: { row: 3, col: 4 },
+    })
+  })
+
+  it('adds notices with or without a cell', () => {
+    const store = playingStore()
+    store.getState().addNotice('selectTargetFirst')
+    expect(store.getState().log.at(-1)).toEqual({
+      type: 'notice',
+      code: 'selectTargetFirst',
+    })
+  })
+
+  it('clears the deck alert when the deck is shown', () => {
+    const store = playingStore()
+    store.getState().raiseDeckAlert()
+    expect(store.getState().deckAlert).toBe(true)
+    store.getState().setViewMode('radar')
+    expect(store.getState().deckAlert).toBe(true)
+    store.getState().setViewMode('deck')
+    expect(store.getState().deckAlert).toBe(false)
   })
 })

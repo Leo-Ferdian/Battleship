@@ -1,0 +1,250 @@
+// @vitest-environment jsdom
+import '../../test/setup'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import type { Side } from '../../engine'
+import { createSeededRng } from '../../engine'
+import { axeViolations } from '../../test/axe'
+import { createTestEnv, renderWithEnv } from '../../test/render'
+import { BattleScreen } from './BattleScreen'
+
+/** A game at the coin toss, with the first turn forced, shown on the battle screen. */
+function setup(
+  options: {
+    first?: Side
+    language?: 'id' | 'en'
+    autoSwitch?: boolean
+  } = {},
+) {
+  const env = createTestEnv(
+    options.language === undefined ? {} : { language: options.language },
+  )
+  env.settings.getState().setAutoSwitchToDeck(options.autoSwitch ?? true)
+  const store = env.game.getState()
+  store.newGame(21)
+  store.randomizePlacement(createSeededRng(4))
+  store.startBattleFromDraft()
+  const first = options.first ?? 'player'
+  env.game.setState((state) => ({
+    game: { ...state.game, turn: first },
+    log: [{ type: 'coinToss', first }],
+  }))
+  const view = renderWithEnv(<BattleScreen />, env)
+  const cell = (row: number, col: number): HTMLButtonElement => {
+    const found = view.container.querySelector<HTMLButtonElement>(
+      `[data-row="${row}"][data-col="${col}"]`,
+    )
+    if (!found) throw new Error('no such cell')
+    return found
+  }
+  return { ...view, env, cell }
+}
+
+const log = () => screen.getByRole('log')
+
+async function ready() {
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+}
+
+describe('BattleScreen: start', () => {
+  it('plays the coin toss and then shows the radar, ready for the player', async () => {
+    const s = setup()
+    await ready()
+    expect(s.env.game.getState().game.phase).toBe('playing')
+    expect(screen.getByRole('group', { name: 'Radar musuh' })).toBeTruthy()
+    expect(screen.getByText('Giliran Anda')).toBeTruthy()
+    expect(within(log()).getByText(/Undian: Anda menembak/)).toBeTruthy()
+    expect(screen.getByText(/Tembakan 0/)).toBeTruthy()
+    expect(screen.getByText(/Akurasi —/)).toBeTruthy()
+  })
+
+  it('has no accessibility violations', async () => {
+    const s = setup()
+    await ready()
+    expect(await axeViolations(s.container)).toEqual([])
+  })
+})
+
+describe('BattleScreen: aiming and firing', () => {
+  it('locks a target on click and shows it in the log and the readout', async () => {
+    const s = setup()
+    await ready()
+    await userEvent.click(s.cell(3, 3))
+    expect(within(log()).getByText('Target terkunci: D4')).toBeTruthy()
+    expect(screen.getByText('D4')).toBeTruthy()
+    expect(s.cell(3, 3).getAttribute('aria-label')).toMatch(/terkunci/)
+  })
+
+  it('fires when the same cell is clicked again, and the computer answers', async () => {
+    const s = setup()
+    await ready()
+    await userEvent.click(s.cell(3, 3))
+    await userEvent.click(s.cell(3, 3))
+    await waitFor(() => expect(s.env.game.getState().turnPhase).toBe('idle'))
+    const state = s.env.game.getState()
+    expect(state.stats.player.shots).toBe(1)
+    expect(state.stats.ai.shots).toBe(1)
+    expect(within(log()).getByText(/^Anda > D4/)).toBeTruthy()
+    expect(within(log()).getByText(/^Musuh > /)).toBeTruthy()
+    expect(screen.getByText(/Tembakan 1/)).toBeTruthy()
+  })
+
+  it('fires with the Tembak button', async () => {
+    const s = setup()
+    await ready()
+    await userEvent.click(s.cell(0, 0))
+    await userEvent.click(screen.getByRole('button', { name: 'Tembak' }))
+    await waitFor(() =>
+      expect(s.env.game.getState().stats.player.shots).toBe(1),
+    )
+  })
+
+  it('fires with Enter when focus is not on a control', async () => {
+    const s = setup()
+    await ready()
+    await userEvent.click(s.cell(0, 0))
+    ;(document.activeElement as HTMLElement).blur()
+    fireEvent.keyDown(document.body, { key: 'Enter' })
+    await waitFor(() =>
+      expect(s.env.game.getState().stats.player.shots).toBe(1),
+    )
+  })
+
+  it('tells the player to pick a target when Tembak is pressed with none', async () => {
+    const s = setup()
+    await ready()
+    await userEvent.click(screen.getByRole('button', { name: 'Tembak' }))
+    expect(within(log()).getByText('Pilih target dulu')).toBeTruthy()
+    expect(s.env.game.getState().stats.player.shots).toBe(0)
+  })
+
+  it('Esc cancels the target', async () => {
+    const s = setup()
+    await ready()
+    await userEvent.click(s.cell(5, 5))
+    expect(s.env.game.getState().lockedTarget).not.toBeNull()
+    await userEvent.keyboard('{Escape}')
+    expect(s.env.game.getState().lockedTarget).toBeNull()
+  })
+
+  it('says so when a cell was already shot', async () => {
+    const s = setup()
+    await ready()
+    await userEvent.click(s.cell(3, 3))
+    await userEvent.click(s.cell(3, 3))
+    await waitFor(() => expect(s.env.game.getState().turnPhase).toBe('idle'))
+    await userEvent.click(s.cell(3, 3))
+    expect(within(log()).getByText('D4 sudah ditembak')).toBeTruthy()
+  })
+})
+
+describe('BattleScreen: when the computer starts', () => {
+  it('lets the computer shoot first and then hands the turn over', async () => {
+    const s = setup({ first: 'ai' })
+    await waitFor(() => expect(s.env.game.getState().stats.ai.shots).toBe(1))
+    await waitFor(() => expect(screen.getByText('Giliran Anda')).toBeTruthy())
+    expect(within(log()).getByText(/Undian: komputer/)).toBeTruthy()
+  })
+})
+
+describe('BattleScreen: views', () => {
+  it('switches with the buttons and with V', async () => {
+    const s = setup()
+    await ready()
+    const deck = screen.getByRole('button', { name: 'Dek Anda' })
+    await userEvent.click(deck)
+    expect(deck.getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('group', { name: 'Dek Anda' })).toBeTruthy()
+    expect(screen.getByText('Armada Anda')).toBeTruthy()
+    await userEvent.keyboard('v')
+    expect(screen.getByRole('group', { name: 'Radar musuh' })).toBeTruthy()
+    expect(s.env.game.getState().viewMode).toBe('radar')
+  })
+
+  it('does not take over the Tab key', async () => {
+    const s = setup()
+    await ready()
+    await userEvent.keyboard('{Tab}')
+    expect(s.env.game.getState().viewMode).toBe('radar')
+  })
+
+  it('moves between views with the arrow keys on the switch', async () => {
+    const s = setup()
+    await ready()
+    screen.getByRole('button', { name: 'Radar musuh' }).focus()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(s.env.game.getState().viewMode).toBe('deck')
+    await userEvent.keyboard('{ArrowLeft}')
+    expect(s.env.game.getState().viewMode).toBe('radar')
+  })
+
+  it('shows the own board read-only and brings the radar back when Tembak is pressed', async () => {
+    const s = setup()
+    await ready()
+    await userEvent.click(screen.getByRole('button', { name: 'Dek Anda' }))
+    await userEvent.click(s.cell(0, 0))
+    expect(s.env.game.getState().lockedTarget).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Tembak' }))
+    expect(s.env.game.getState().viewMode).toBe('radar')
+  })
+
+  it('lights the warning when attacked on the radar with auto-switch off', async () => {
+    const s = setup({ autoSwitch: false })
+    await ready()
+    await userEvent.click(s.cell(3, 3))
+    await userEvent.click(s.cell(3, 3))
+    await waitFor(() => expect(s.env.game.getState().turnPhase).toBe('idle'))
+    expect(
+      screen.getByText(/Komputer menembak saat Anda melihat radar/),
+    ).toBeTruthy()
+    expect(
+      within(log()).getByText(/Peringatan: komputer menembak/),
+    ).toBeTruthy()
+    await userEvent.click(screen.getByRole('button', { name: /Dek Anda/ }))
+    expect(
+      screen.queryByText(/Komputer menembak saat Anda melihat radar/),
+    ).toBeNull()
+  })
+})
+
+describe('BattleScreen: leaving and language', () => {
+  it('asks before leaving, and leaving returns to the menu', async () => {
+    const s = setup()
+    await ready()
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    const dialog = screen.getByRole('dialog')
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: 'Lanjut bermain' }),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(s.env.game.getState().game.phase).toBe('playing')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Menu' }))
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Keluar',
+      }),
+    )
+    expect(s.env.game.getState().game.phase).toBe('menu')
+  })
+
+  it('shows the same log in English', async () => {
+    const s = setup({ language: 'en' })
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    await userEvent.click(s.cell(3, 3))
+    expect(within(log()).getByText('Target locked: D4')).toBeTruthy()
+    expect(screen.getByText('Fire control')).toBeTruthy()
+  })
+
+  it('rewrites the log when the language changes', async () => {
+    const s = setup()
+    await ready()
+    await userEvent.click(s.cell(3, 3))
+    expect(within(log()).getByText('Target terkunci: D4')).toBeTruthy()
+    await s.env.i18n.changeLanguage('en')
+    await waitFor(() =>
+      expect(within(log()).getByText('Target locked: D4')).toBeTruthy(),
+    )
+  })
+})

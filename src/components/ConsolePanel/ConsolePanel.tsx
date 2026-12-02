@@ -6,7 +6,7 @@ export interface ConsolePanelProps {
   /** Already translated. */
   title: string
   children: ReactNode
-  className?: string
+  className?: string | undefined
 }
 
 /** A titled box on the console. The title names the region for screen readers. */

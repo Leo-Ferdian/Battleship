@@ -82,6 +82,9 @@ function manualDirector(honourCancel: boolean) {
       if (!honourCancel) return
       for (const item of pending.splice(0)) item.reject(new AbortError())
     },
+    skip() {
+      // Not needed by these tests.
+    },
     releaseAll() {
       for (const item of pending.splice(0)) item.resolve()
     },
@@ -288,6 +291,7 @@ describe('turnController: view switching', () => {
     store.getState().lockTarget(emptyWaterCell(store))
     await controller.fire()
     expect(store.getState().viewMode).toBe('radar')
+    expect(store.getState().deckAlert).toBe(true)
     expect(
       store
         .getState()
@@ -304,6 +308,7 @@ describe('turnController: view switching', () => {
     store.getState().lockTarget(emptyWaterCell(store))
     await controller.fire()
     expect(store.getState().log.some((e) => e.type === 'notice')).toBe(false)
+    expect(store.getState().deckAlert).toBe(false)
   })
 })
 

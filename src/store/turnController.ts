@@ -118,6 +118,7 @@ export function createTurnController(deps: TurnControllerDeps): TurnController {
     const { autoSwitchToDeck } = getSettings()
     if (!autoSwitchToDeck && store.getState().viewMode === 'radar') {
       store.getState().addNotice('attackedWhileRadar')
+      store.getState().raiseDeckAlert()
     }
     if (await commit(step, planned)) return
 

@@ -1,0 +1,73 @@
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.name {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.lamps {
+  display: flex;
+  gap: 3px;
+}
+
+.lamp {
+  width: 16px;
+  height: 16px;
+  border: var(--border-control) solid var(--color-accent);
+  border-radius: var(--radius-sm);
+}
+
+/* Terkena: tanda silang. */
+.lamp[data-state='hit'] {
+  border-color: var(--color-danger);
+  background:
+    linear-gradient(
+      45deg,
+      transparent 44%,
+      var(--color-danger) 44% 56%,
+      transparent 56%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 44%,
+      var(--color-danger) 44% 56%,
+      transparent 56%
+    );
+}
+
+/* Tenggelam: kotak penuh. */
+.lamp[data-state='sunk'] {
+  border-color: var(--color-text-muted);
+  background: var(--color-text-muted);
+}
+
+.status {
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.item[data-state='sunk'] .name {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
+.summary {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}

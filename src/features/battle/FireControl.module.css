@@ -1,0 +1,31 @@
+.target {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 var(--space-3);
+}
+
+.label {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.value {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  letter-spacing: 0.08em;
+}
+
+.fire {
+  width: 100%;
+}
+
+.fire[data-dimmed='true'] {
+  opacity: 0.6;
+}
+
+.hint {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}

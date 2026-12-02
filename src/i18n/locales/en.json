@@ -60,9 +60,6 @@
     "player": "Your turn",
     "ai": "Computer's turn"
   },
-  "placeholder": {
-    "battle": "The battle screen is not available yet. This screen is built in the next step."
-  },
   "a11y": {
     "cell": {
       "empty": "{{coord}}, not fired on yet",
@@ -76,7 +73,9 @@
   },
   "view": {
     "radar": "Enemy radar",
-    "deck": "Your deck"
+    "deck": "Your deck",
+    "label": "Screen view",
+    "alert": "The computer fired while you were on the radar. Check Your deck."
   },
   "placement": {
     "title": "Fleet placement",
@@ -126,5 +125,76 @@
     },
     "boardLabel": "Your placement board",
     "shipLength": "{{ship}} ({{length}})"
+  },
+  "battle": {
+    "title": "Battle",
+    "menu": "Menu",
+    "stats": {
+      "shots": "Shots {{count}}",
+      "accuracy": "Accuracy {{value}}",
+      "percent": "{{value}}%",
+      "none": "—"
+    },
+    "fleet": {
+      "radar": "Enemy fleet",
+      "deck": "Your fleet",
+      "afloat": "Afloat",
+      "intact": "Intact",
+      "sunk": "Sunk",
+      "damage": "Damaged {{hits}}/{{length}}",
+      "remaining": "Ships left: {{count}}/{{total}}"
+    },
+    "log": {
+      "title": "Comm log"
+    }
+  },
+  "fire": {
+    "title": "Fire control",
+    "target": "Target",
+    "none": "—",
+    "button": "Fire",
+    "hint": "Click a cell to lock a target. Click it again, press Enter, or press Fire to shoot. Esc cancels."
+  },
+  "coin": {
+    "title": "Coin toss",
+    "player": "You fire first.",
+    "ai": "The computer fires first.",
+    "hint": "Press Esc or Skip to start right away.",
+    "skip": "Skip"
+  },
+  "exit": {
+    "title": "Leave the game?",
+    "body": "The game in progress will be lost.",
+    "stay": "Keep playing",
+    "leave": "Leave"
+  },
+  "log": {
+    "coinToss": {
+      "player": "Coin toss: you fire first",
+      "ai": "Coin toss: the computer fires first"
+    },
+    "targetLocked": "Target locked: {{coord}}",
+    "shot": {
+      "player": {
+        "miss": "You > {{coord}} missed",
+        "hit": "You > {{coord}} hit",
+        "sunk": "You > {{coord}} hit, enemy {{ship}} sunk"
+      },
+      "ai": {
+        "miss": "Enemy > {{coord}} missed",
+        "hit": "Enemy > {{coord}} hit your ship",
+        "sunk": "Enemy > {{coord}} hit, your {{ship}} sunk"
+      }
+    },
+    "notice": {
+      "selectTargetFirst": "Select a target first",
+      "alreadyShot": "{{coord}} was already shot",
+      "attackedWhileRadar": "Warning: the computer fired. Check Your deck.",
+      "placeAllShips": "Place all ships first"
+    },
+    "gameOver": {
+      "player": "All enemy ships sunk. You win!",
+      "ai": "All your ships sunk. You lose."
+    }
   }
 }
