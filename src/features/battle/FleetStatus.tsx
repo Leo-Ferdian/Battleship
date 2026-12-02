@@ -8,13 +8,15 @@ export interface FleetStatusProps {
   /** Which fleet this is: the enemy's (radar) or the player's own (deck). */
   side: 'radar' | 'deck'
   lamps: readonly FleetLamp[]
+  /** On small screens the panel is a drawer. */
+  drawer?: { defaultOpen: boolean } | undefined
 }
 
 /**
  * One row per ship with a lamp for each of its cells. The shape tells the state (hollow,
  * crossed, filled) and the words say it again, so colour is never the only signal.
  */
-export function FleetStatus({ side, lamps }: FleetStatusProps) {
+export function FleetStatus({ side, lamps, drawer }: FleetStatusProps) {
   const { t } = useTranslation()
 
   function statusText(lamp: FleetLamp): string {
@@ -31,7 +33,7 @@ export function FleetStatus({ side, lamps }: FleetStatusProps) {
   }
 
   return (
-    <ConsolePanel title={t(`battle.fleet.${side}`)}>
+    <ConsolePanel title={t(`battle.fleet.${side}`)} drawer={drawer}>
       <ul className={styles['list']}>
         {lamps.map((lamp) => (
           <li

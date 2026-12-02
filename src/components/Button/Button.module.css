@@ -45,3 +45,10 @@
 .ghost {
   color: var(--color-text-secondary);
 }
+
+/* Layar sentuh: target sentuh minimal 44 px. */
+@media (pointer: coarse) {
+  .button {
+    min-height: 44px;
+  }
+}

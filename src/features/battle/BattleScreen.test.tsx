@@ -248,3 +248,68 @@ describe('BattleScreen: leaving and language', () => {
     )
   })
 })
+
+describe('BattleScreen: keyboard only', () => {
+  it('aims with the arrow keys, locks with Enter, and fires with Enter again', async () => {
+    const s = setup()
+    await ready()
+    s.cell(0, 0).focus()
+    await userEvent.keyboard('{ArrowRight}{ArrowDown}') // B2
+    expect(document.activeElement).toBe(s.cell(1, 1))
+    await userEvent.keyboard('{Enter}')
+    expect(s.env.game.getState().lockedTarget).toEqual({ row: 1, col: 1 })
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() =>
+      expect(s.env.game.getState().stats.player.shots).toBe(1),
+    )
+  })
+
+  it('presses Fire with the keyboard and gets a notice when nothing is aimed', async () => {
+    const s = setup()
+    await ready()
+    const fire = screen.getByRole('button', { name: 'Tembak' })
+    fire.focus()
+    expect(document.activeElement).toBe(fire)
+    await userEvent.keyboard('{Enter}')
+    // Pressing Enter on the button belongs to the button: no target, so a notice.
+    expect(within(log()).getByText('Pilih target dulu')).toBeTruthy()
+    expect(s.env.game.getState().stats.player.shots).toBe(0)
+  })
+
+  it('keeps the log reachable by keyboard', async () => {
+    setup()
+    await ready()
+    expect(log().getAttribute('tabindex')).toBe('0')
+  })
+})
+
+describe('BattleScreen: narrow screens', () => {
+  it('turns the fleet and the log into drawers, log open, fleet closed', async () => {
+    const original = window.matchMedia
+    window.matchMedia = ((query: string) => ({
+      matches: false,
+      media: query,
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    })) as unknown as typeof window.matchMedia
+    try {
+      const s = setup()
+      await ready()
+      const drawers = s.container.querySelectorAll('details')
+      expect(drawers).toHaveLength(2)
+      const byTitle = (name: string) =>
+        [...drawers].find((d) => d.textContent?.includes(name))
+      expect(byTitle('Log komunikasi')?.open).toBe(true)
+      expect(byTitle('Armada musuh')?.open).toBe(false)
+      expect(screen.getByRole('log')).toBeTruthy()
+    } finally {
+      window.matchMedia = original
+    }
+  })
+
+  it('uses plain panels on wide screens', async () => {
+    const s = setup()
+    await ready()
+    expect(s.container.querySelectorAll('details')).toHaveLength(0)
+  })
+})

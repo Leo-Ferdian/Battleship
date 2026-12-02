@@ -6,7 +6,13 @@ import { describeLogEvent } from './logText'
 import styles from './CommLog.module.css'
 
 /** The radio log. New lines are announced politely and the list stays scrolled to the end. */
-export function CommLog({ events }: { events: readonly LogEvent[] }) {
+export function CommLog({
+  events,
+  drawer,
+}: {
+  events: readonly LogEvent[]
+  drawer?: { defaultOpen: boolean } | undefined
+}) {
   const { t } = useTranslation()
   const listRef = useRef<HTMLDivElement>(null)
 
@@ -16,7 +22,11 @@ export function CommLog({ events }: { events: readonly LogEvent[] }) {
   }, [events.length])
 
   return (
-    <ConsolePanel title={t('battle.log.title')} className={styles['panel']}>
+    <ConsolePanel
+      title={t('battle.log.title')}
+      className={styles['panel']}
+      drawer={drawer}
+    >
       <div
         ref={listRef}
         role="log"
