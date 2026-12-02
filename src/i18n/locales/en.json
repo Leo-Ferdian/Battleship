@@ -127,7 +127,7 @@
     "shipLength": "{{ship}} ({{length}})"
   },
   "battle": {
-    "title": "Battle",
+    "title": "CIC / Battle",
     "menu": "Menu",
     "stats": {
       "shots": "Shots {{count}}",
@@ -136,8 +136,8 @@
       "none": "—"
     },
     "fleet": {
-      "radar": "Enemy fleet",
-      "deck": "Your fleet",
+      "radar": "Enemy remaining",
+      "deck": "Your ships",
       "afloat": "Afloat",
       "intact": "Intact",
       "sunk": "Sunk",

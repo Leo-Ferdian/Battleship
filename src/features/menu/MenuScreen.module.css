@@ -7,27 +7,6 @@
   background: var(--color-bg-base);
 }
 
-.radar {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(90vmin, 720px);
-  height: min(90vmin, 720px);
-  transform: translate(-50%, -50%);
-  opacity: 0.6;
-}
-
-.sweep {
-  transform-origin: 0 0;
-  animation: sweep 6s linear infinite;
-}
-
-@keyframes sweep {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .center {
   position: relative;
   display: flex;

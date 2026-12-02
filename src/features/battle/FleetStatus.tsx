@@ -48,11 +48,9 @@ export function FleetStatus({ side, lamps, drawer }: FleetStatusProps) {
                   key={index}
                   className={styles['lamp']}
                   data-state={
-                    lamp.state === 'sunk'
-                      ? 'sunk'
-                      : index < lamp.hits
-                        ? 'hit'
-                        : 'intact'
+                    lamp.state === 'sunk' || index < lamp.hits
+                      ? 'hit'
+                      : 'intact'
                   }
                 />
               ))}

@@ -156,16 +156,20 @@ describe('BattleScreen: views', () => {
     await userEvent.click(deck)
     expect(deck.getAttribute('aria-pressed')).toBe('true')
     expect(screen.getByRole('group', { name: 'Dek Anda' })).toBeTruthy()
-    expect(screen.getByText('Armada Anda')).toBeTruthy()
+    expect(screen.getByText('Kondisi kapal Anda')).toBeTruthy()
     await userEvent.keyboard('v')
     expect(screen.getByRole('group', { name: 'Radar musuh' })).toBeTruthy()
     expect(s.env.game.getState().viewMode).toBe('radar')
   })
 
-  it('does not take over the Tab key', async () => {
+  it('switches with Tab, and leaves Shift+Tab to the browser', async () => {
     const s = setup()
     await ready()
     await userEvent.keyboard('{Tab}')
+    expect(s.env.game.getState().viewMode).toBe('deck')
+    await userEvent.keyboard('{Tab}')
+    expect(s.env.game.getState().viewMode).toBe('radar')
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
     expect(s.env.game.getState().viewMode).toBe('radar')
   })
 
@@ -300,7 +304,7 @@ describe('BattleScreen: narrow screens', () => {
       const byTitle = (name: string) =>
         [...drawers].find((d) => d.textContent?.includes(name))
       expect(byTitle('Log komunikasi')?.open).toBe(true)
-      expect(byTitle('Armada musuh')?.open).toBe(false)
+      expect(byTitle('Lawan tersisa')?.open).toBe(false)
       expect(screen.getByRole('log')).toBeTruthy()
     } finally {
       window.matchMedia = original
@@ -311,5 +315,33 @@ describe('BattleScreen: narrow screens', () => {
     const s = setup()
     await ready()
     expect(s.container.querySelectorAll('details')).toHaveLength(0)
+  })
+})
+
+describe('BattleScreen: what a screen reader hears', () => {
+  const polite = (container: HTMLElement) =>
+    container.querySelector('[aria-live="polite"]')?.textContent
+  const urgent = () => screen.getByRole('alert').textContent
+
+  it('reads new ordinary lines politely, and does not make the visible log live', async () => {
+    const s = setup()
+    await ready()
+    await userEvent.click(s.cell(3, 3))
+    expect(polite(s.container)).toBe('Target terkunci: D4')
+    expect(log().getAttribute('aria-live')).toBe('off')
+    expect(urgent()).toBe('')
+  })
+
+  it('interrupts for a sinking and for the end of the game', async () => {
+    const s = setup()
+    await ready()
+    s.env.game.getState().commitShot(s.env.game.getState().game, {
+      by: 'ai',
+      coord: { row: 0, col: 0 },
+      outcome: 'sunk',
+      turn: 5,
+      sunk: { type: 'destroyer', cells: [{ row: 0, col: 0 }] },
+    })
+    await waitFor(() => expect(urgent()).toMatch(/Perusak Anda tenggelam/))
   })
 })

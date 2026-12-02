@@ -44,6 +44,14 @@
   border-left: 6px solid transparent;
   border-right: 6px solid transparent;
   border-bottom: 11px solid var(--color-warning);
+  animation: lamp-blink 1s steps(1, end) infinite;
+}
+
+/* Berkedip; dengan kurangi gerakan lampu menyala tetap. */
+@keyframes lamp-blink {
+  50% {
+    opacity: 0.25;
+  }
 }
 
 .alert {

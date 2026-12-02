@@ -9,7 +9,7 @@ describe('matchesShortcut', () => {
   })
 
   it('knows named keys', () => {
-    expect(matchesShortcut({ key: 'Tab' }, 'toggleView')).toBe(false)
+    expect(matchesShortcut({ key: 'Tab' }, 'toggleView')).toBe(true)
     expect(matchesShortcut({ key: 'Enter' }, 'fire')).toBe(true)
     expect(matchesShortcut({ key: 'Escape' }, 'cancelTarget')).toBe(true)
   })

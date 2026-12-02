@@ -199,19 +199,14 @@
 }
 
 .bannerText {
-  padding: var(--space-3) var(--space-5);
-  background: var(--color-bg-panel);
-  border: var(--border-control) solid var(--color-accent);
-  border-radius: var(--radius-md);
-  color: var(--color-text-primary);
+  padding: var(--space-2) var(--space-4);
+  background: color-mix(in srgb, var(--color-bg-base) 90%, transparent);
+  border: var(--border-thin) solid var(--color-danger);
+  color: var(--color-danger);
   font-family: var(--font-mono);
-  font-size: 18px;
+  font-size: 13px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-}
-
-.banner[data-side='ai'] .bannerText {
-  border-color: var(--color-danger);
 }
 
 @keyframes banner {

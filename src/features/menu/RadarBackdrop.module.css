@@ -1,0 +1,64 @@
+.radar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(94vmin, 760px);
+  height: min(94vmin, 760px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.ring {
+  fill: none;
+  stroke: var(--color-line);
+  stroke-width: 0.6;
+}
+
+.tick {
+  fill: none;
+  stroke: var(--color-line-strong);
+  stroke-width: 0.5;
+}
+
+.island {
+  will-change: opacity;
+}
+
+.land {
+  fill: var(--color-line);
+  fill-opacity: 0.55;
+  stroke: var(--color-accent);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+
+/* Garis tinggi di dalam pulau, seperti peta kontur. */
+.contour {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-opacity: 0.55;
+  stroke-width: 0.4;
+}
+
+.contact {
+  will-change: opacity;
+}
+
+.blip {
+  fill: var(--color-flash);
+}
+
+.blipRing {
+  fill: none;
+  stroke: var(--color-flash);
+  stroke-width: 0.5;
+}
+
+.trail {
+  fill: var(--color-accent);
+}
+
+.sweepLine {
+  stroke: var(--color-accent);
+  stroke-width: 1;
+}
