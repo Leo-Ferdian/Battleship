@@ -44,23 +44,32 @@ describe('EffectsLayer', () => {
       'ai',
       list({ kind: 'lock', coord: at, by: 'player' }),
     )
-    const node = container.querySelector<HTMLElement>('[data-effect="lock"]')
-    expect(node?.style.left).toBe('30%')
-    expect(node?.style.top).toBe('20%')
+    const node = container.querySelector('[data-effect="lock"]')
+    // Cell (row 2, col 3): centre at 350, 250 on a board of 1000 units.
+    expect(node?.getAttribute('transform')).toBe('translate(350 250)')
   })
 
-  it('draws sparks for a hit and three ripples for a miss', () => {
+  it('draws a hit as a flash, a ring and eight sparks, and a miss as three rings', () => {
     const hit = draw('ai', list({ kind: 'hit', coord: at, by: 'player' }))
-    expect(
-      hit.container.querySelectorAll('[data-effect="hit"] > span'),
-    ).toHaveLength(8) // burst, ring, six sparks
+    const hitNode = hit.container.querySelector('[data-effect="hit"]')
+    expect(hitNode?.querySelectorAll('circle')).toHaveLength(2)
+    expect(hitNode?.querySelectorAll('line')).toHaveLength(8)
     const miss = draw('ai', list({ kind: 'miss', coord: at, by: 'player' }))
     expect(
-      miss.container.querySelectorAll('[data-effect="miss"] > span'),
+      miss.container.querySelectorAll('[data-effect="miss"] circle'),
     ).toHaveLength(3)
   })
 
-  it('lights every cell of a sinking ship', () => {
+  it('shows the launcher under the radar only', () => {
+    expect(
+      draw('ai', []).container.querySelector('[data-part="launcher"]'),
+    ).not.toBeNull()
+    expect(
+      draw('player', []).container.querySelector('[data-part="launcher"]'),
+    ).toBeNull()
+  })
+
+  it('draws the sinking ship itself, whole then sunk, with bubbles', () => {
     const cells = [
       { row: 0, col: 0 },
       { row: 0, col: 1 },
@@ -74,9 +83,9 @@ describe('EffectsLayer', () => {
         by: 'player',
       }),
     )
-    expect(
-      container.querySelectorAll('[data-effect="sink"] > div'),
-    ).toHaveLength(3)
+    const node = container.querySelector('[data-effect="sink"]')
+    expect(node?.querySelector('[data-ship-state="intact"]')).not.toBeNull()
+    expect(node?.querySelector('[data-ship-state="sunk"]')).not.toBeNull()
   })
 
   it('writes the banner in words, for either side', () => {
@@ -110,7 +119,7 @@ describe('EffectsLayer', () => {
       )
       const flashes = container.querySelectorAll('[data-kind]')
       expect(flashes).toHaveLength(2)
-      expect(container.querySelectorAll('span')).toHaveLength(0)
+      expect(container.querySelectorAll('svg *')).toHaveLength(0)
       expect(flashes[0]?.getAttribute('style')).toContain('--flash-ms: 120ms')
     })
 
@@ -133,6 +142,7 @@ describe('EffectsLayer', () => {
     expect(container.firstElementChild?.getAttribute('aria-hidden')).toBe(
       'true',
     )
+    expect(container.querySelector('[data-effect="missile"]')).not.toBeNull()
     expect(await axeViolations(container)).toEqual([])
   })
 })

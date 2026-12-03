@@ -159,7 +159,9 @@
 .scan {
   position: relative;
   /* Papan juga dibatasi tinggi layar, supaya bingkai dan saklar tidak terpotong. */
-  width: min(100%, 600px, max(320px, calc(100dvh - 250px)));
+  width: min(100%, 600px, max(320px, calc((100dvh - 262px) / 1.1)));
+  /* Ruang di bawah papan untuk peluncur rudal. */
+  padding-bottom: 7%;
   animation: scan-in var(--dur-view-switch) var(--ease-in-out) both;
 }
 
@@ -204,26 +206,6 @@
   50% {
     outline: 2px solid var(--color-warning);
     outline-offset: 4px;
-  }
-}
-
-/* Getar kapal saat terkena. */
-.boardWrap[data-shake='true'] {
-  animation: shake 360ms linear both;
-}
-
-@keyframes shake {
-  10%,
-  50%,
-  90% {
-    transform: translate(-3px, 1px);
-  }
-  30%,
-  70% {
-    transform: translate(3px, -1px);
-  }
-  100% {
-    transform: none;
   }
 }
 

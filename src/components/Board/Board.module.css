@@ -54,3 +54,23 @@
   inset: 0;
   pointer-events: none;
 }
+
+/* Kapal bergetar sebentar saat terkena (hanya di dek sendiri). */
+.shake {
+  animation: shake 360ms linear both;
+}
+
+@keyframes shake {
+  10%,
+  50%,
+  90% {
+    transform: translate(-2.5px, 1px);
+  }
+  30%,
+  70% {
+    transform: translate(2.5px, -1px);
+  }
+  100% {
+    transform: none;
+  }
+}

@@ -75,8 +75,27 @@ describe('Board layout', () => {
     )
     const transform = container
       .querySelector('[data-ship-state="intact"]')
-      ?.parentElement?.getAttribute('transform')
+      ?.closest('g[transform]')
+      ?.getAttribute('transform')
     expect(transform).toContain('rotate(90)')
+  })
+})
+
+describe('Board effects support', () => {
+  it('leaves out ships that an effect is drawing, and shakes a hit ship', () => {
+    const { container } = renderWithEnv(
+      <Board
+        label="Dek Anda"
+        ships={[cruiser, destroyer]}
+        shots={[]}
+        hiddenShips={['cruiser']}
+        shaking="destroyer"
+      />,
+    )
+    expect(
+      container.querySelectorAll('[data-ship-state="intact"]'),
+    ).toHaveLength(1)
+    expect(container.querySelector('[data-shaking="true"]')).not.toBeNull()
   })
 })
 
