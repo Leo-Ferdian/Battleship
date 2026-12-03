@@ -1,195 +1,57 @@
-/* Semua durasi memakai token --dur-* dari timings.ts, jadi sama dengan jeda giliran. */
+/* Efek digambar di SVG berukuran 1000 x 1000 (satu sel = 100). Warna hanya dari token. */
 
 .layer {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  overflow: visible;
   pointer-events: none;
 }
 
-.reticle,
-.missile,
-.impact {
-  position: absolute;
-}
-
-/* --- Reticle: lingkaran dan crosshair mengecil ke sel target --- */
-.reticle {
-  box-sizing: border-box;
-  border: 2px solid var(--color-accent);
-  border-radius: 50%;
-  animation: reticle var(--dur-lock) var(--ease-out) both;
-}
-
-.cross {
+.svg {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(var(--color-accent), var(--color-accent)) center / 2px 100%
-      no-repeat,
-    linear-gradient(var(--color-accent), var(--color-accent)) center / 100% 2px
-      no-repeat;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
-@keyframes reticle {
-  from {
-    opacity: 0;
-    transform: scale(3);
-  }
-  60% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-/* --- Rudal: jatuh dari atas papan dengan jejak, makin cepat --- */
-.missile {
-  animation: missile var(--dur-missile) var(--ease-in) both;
-}
-
-.head {
-  position: absolute;
-  left: 38%;
-  top: 38%;
-  width: 24%;
-  height: 24%;
-  border-radius: 50%;
-  background: var(--color-flash);
+.accent,
+.accent line,
+.accent circle,
+.accentStroke,
+.trail {
+  stroke: var(--color-accent);
 }
 
 .trail {
-  position: absolute;
-  left: 46%;
-  bottom: 50%;
-  width: 8%;
-  height: 300%;
-  background: linear-gradient(to top, var(--color-flash), transparent);
+  opacity: 0.5;
 }
 
-@keyframes missile {
-  from {
-    transform: translateY(-1000%);
-  }
-  to {
-    transform: translateY(0);
-  }
+.dangerStroke {
+  stroke: var(--color-danger);
 }
 
-/* --- Kena: kilatan, cincin kejut, percikan --- */
-.burst {
-  position: absolute;
-  inset: -40%;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    var(--color-flash),
-    var(--color-danger) 40%,
-    transparent 70%
-  );
-  animation: burst var(--dur-hit) var(--ease-out) both;
+.emberStroke {
+  stroke: var(--color-warning);
 }
 
-@keyframes burst {
-  from {
-    opacity: 1;
-    transform: scale(0.3);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.4);
-  }
+.flashFill {
+  fill: var(--color-flash);
 }
 
-.ring {
-  position: absolute;
-  inset: 0;
-  box-sizing: border-box;
-  border: 3px solid var(--color-danger);
-  border-radius: 50%;
-  animation: ring var(--dur-hit) var(--ease-out) both;
+.rocket {
+  fill: var(--color-rocket);
 }
 
-@keyframes ring {
-  from {
-    opacity: 1;
-    transform: scale(0.2);
-  }
-  to {
-    opacity: 0;
-    transform: scale(2.6);
-  }
+.ember {
+  fill: var(--color-warning);
 }
 
-.spark {
-  position: absolute;
-  left: calc(50% - 1.5px);
-  top: calc(50% - 5px);
-  width: 3px;
-  height: 10px;
-  border-radius: 2px;
-  background: var(--color-flash);
-  animation: spark var(--dur-hit) var(--ease-out) both;
+.bubble {
+  stroke: var(--color-bubble);
 }
 
-@keyframes spark {
-  from {
-    opacity: 1;
-    transform: rotate(var(--a)) translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: rotate(var(--a)) translateY(-170%);
-  }
-}
-
-/* --- Meleset: tiga cincin riak bergantian --- */
-.ripple {
-  position: absolute;
-  inset: 0;
-  box-sizing: border-box;
-  border: 2px solid var(--color-accent);
-  border-radius: 50%;
-  animation: ripple var(--dur-miss) var(--ease-out) both;
-  animation-delay: calc(var(--dur-miss) * 0.15 * var(--i));
-}
-
-@keyframes ripple {
-  from {
-    opacity: 0.9;
-    transform: scale(0.2);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.8);
-  }
-}
-
-/* --- Tenggelam: seluruh sel kapal berdenyut merah --- */
-.pulse {
-  position: absolute;
-  background: var(--color-danger);
-  animation: pulse var(--dur-sink) ease-in-out both;
-}
-
-@keyframes pulse {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  15%,
-  45% {
-    opacity: 0.8;
-  }
-  30%,
-  60% {
-    opacity: 0.25;
-  }
-}
-
-/* --- Banner nama kapal di tengah papan --- */
+/* --- Banner nama kapal di tengah papan: terlihat penuh sampai 70%, lalu memudar --- */
 .banner {
   position: absolute;
   inset: 0;
@@ -212,12 +74,10 @@
 @keyframes banner {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
-  12%,
-  80% {
+  8%,
+  70% {
     opacity: 1;
-    transform: translateY(0);
   }
   to {
     opacity: 0;

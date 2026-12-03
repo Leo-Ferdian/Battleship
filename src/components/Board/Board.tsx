@@ -52,6 +52,10 @@ export interface BoardProps {
   preview?: { ship: PlacedShip; valid: boolean } | null
   /** Decoration drawn over the whole board that never catches clicks (battle effects). */
   overlay?: ReactNode
+  /** Ships to leave out of the drawing while an effect draws them (the sinking animation). */
+  hiddenShips?: readonly ShipType[]
+  /** A ship that shakes after being hit. */
+  shaking?: ShipType | null
   size?: number
   className?: string
 }
@@ -84,6 +88,8 @@ export function Board({
   onCellHover,
   preview = null,
   overlay = null,
+  hiddenShips = [],
+  shaking = null,
   size = BOARD_SIZE,
   className,
 }: BoardProps) {
@@ -209,11 +215,24 @@ export function Board({
               <line x1={0} y1={i * CELL_UNITS} x2={span} y2={i * CELL_UNITS} />
             </g>
           ))}
-          {model.wholeShips.map((ship) => (
-            <g key={ship.type} transform={shipTransform(ship)}>
-              <ShipGlyph type={ship.type} cell={CELL_UNITS} state="intact" />
-            </g>
-          ))}
+          {model.wholeShips
+            .filter((ship) => !hiddenShips.includes(ship.type))
+            .map((ship) => (
+              <g key={ship.type} transform={shipTransform(ship)}>
+                <g
+                  className={
+                    shaking === ship.type ? styles['shake'] : undefined
+                  }
+                  data-shaking={shaking === ship.type ? 'true' : undefined}
+                >
+                  <ShipGlyph
+                    type={ship.type}
+                    cell={CELL_UNITS}
+                    state="intact"
+                  />
+                </g>
+              </g>
+            ))}
           {preview !== null && (
             <g
               transform={shipTransform(preview.ship)}
@@ -278,11 +297,13 @@ export function Board({
           viewBox={`0 0 ${span} ${span}`}
           aria-hidden="true"
         >
-          {model.sunkShips.map((ship) => (
-            <g key={ship.type} transform={shipTransform(ship)} opacity={0.35}>
-              <ShipGlyph type={ship.type} cell={CELL_UNITS} state="sunk" />
-            </g>
-          ))}
+          {model.sunkShips
+            .filter((ship) => !hiddenShips.includes(ship.type))
+            .map((ship) => (
+              <g key={ship.type} transform={shipTransform(ship)} opacity={0.35}>
+                <ShipGlyph type={ship.type} cell={CELL_UNITS} state="sunk" />
+              </g>
+            ))}
         </svg>
 
         {overlay !== null && <div className={styles['effects']}>{overlay}</div>}
