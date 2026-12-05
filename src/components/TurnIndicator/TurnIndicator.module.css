@@ -28,3 +28,14 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
+
+/* Panah berdenyut pelan: tanda bahwa giliran sedang berjalan. */
+.marker {
+  animation: marker-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes marker-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}

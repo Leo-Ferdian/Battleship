@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useController } from '../../app/controller'
 import { useGame, useStores } from '../../app/stores'
@@ -12,7 +12,7 @@ import styles from './ResultScreen.module.css'
 export function ResultScreen() {
   const { t } = useTranslation()
   const { game } = useStores()
-  const { controller } = useController()
+  const { controller, sound } = useController()
   const state = useGame((s) => s.game)
   const stats = useGame((s) => s.stats)
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -23,6 +23,9 @@ export function ResultScreen() {
   }, [])
 
   const won = state.winner === 'player'
+  useEffect(() => {
+    sound.play(won ? 'win' : 'lose')
+  }, [sound, won])
   const mine = stats.player
   const accuracy =
     mine.shots === 0
@@ -30,6 +33,8 @@ export function ResultScreen() {
       : t('battle.stats.percent', {
           value: Math.round((mine.hits / mine.shots) * 100),
         })
+  const accuracyShare =
+    mine.shots === 0 ? 0 : Math.round((mine.hits / mine.shots) * 100)
   const left = shipsAfloat(
     deckFleetStatus(state.boards.player.ships, state.boards.player.incoming),
   )
@@ -42,6 +47,11 @@ export function ResultScreen() {
   return (
     <main className={styles['screen']}>
       <section className={styles['summary']} data-result={won ? 'win' : 'lose'}>
+        <span aria-hidden="true" className={styles['corner']} />
+        <span aria-hidden="true" className={styles['corner']} />
+        <p aria-hidden="true" className={styles['stamp']}>
+          {t(won ? 'result.stampWin' : 'result.stampLose')}
+        </p>
         <h1 ref={headingRef} tabIndex={-1} className={styles['title']}>
           {t(won ? 'result.win' : 'result.lose')}
         </h1>
@@ -60,6 +70,11 @@ export function ResultScreen() {
           <div>
             <dt>{t('result.accuracy')}</dt>
             <dd>{accuracy}</dd>
+            <span
+              aria-hidden="true"
+              className={styles['meter']}
+              style={{ '--value': `${accuracyShare}%` } as CSSProperties}
+            />
           </div>
           <div>
             <dt>{t('result.shipsLeft')}</dt>

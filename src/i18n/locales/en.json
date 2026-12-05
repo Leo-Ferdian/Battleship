@@ -23,6 +23,9 @@
     "language": "Language",
     "autoSwitch": "Switch to the Deck automatically on the computer's turn",
     "autoSwitchHint": "The screen moves to your board while the computer fires, then returns to the radar.",
+    "sound": "Sound effects",
+    "haptics": "Vibration on phones",
+    "hapticsHint": "Vibration only works on devices and browsers that support it.",
     "reducedMotion": "Reduce motion",
     "reducedMotionHint": "Turns off shaking, ripples, and the radar sweep.",
     "motion": {
@@ -207,6 +210,8 @@
     "accuracy": "Accuracy",
     "shipsLeft": "Your ships left",
     "ofTotal": "{{count}} of {{total}}",
+    "stampWin": "MISSION COMPLETE",
+    "stampLose": "MISSION FAILED",
     "playAgain": "Play again",
     "boardLabel": "Enemy board, revealed"
   },

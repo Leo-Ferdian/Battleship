@@ -76,8 +76,10 @@ describe('settingsStore', () => {
     }
     expect(Object.keys(saved.state).sort()).toEqual([
       'autoSwitchToDeck',
+      'haptics',
       'language',
       'reducedMotion',
+      'sound',
     ])
   })
 
@@ -111,6 +113,24 @@ describe('settingsStore', () => {
       autoSwitchToDeck: DEFAULT_SETTINGS.autoSwitchToDeck,
       reducedMotion: 'on',
     })
+  })
+
+  it('remembers the sound and vibration switches, and ignores bad values', () => {
+    const storage = memoryStorage()
+    const first = createSettingsStore(() => storage)
+    first.getState().setSound(false)
+    first.getState().setHaptics(false)
+    expect(createSettingsStore(() => storage).getState()).toMatchObject({
+      sound: false,
+      haptics: false,
+    })
+    const bad = JSON.stringify({
+      state: { sound: 'loud', haptics: 1 },
+      version: 0,
+    })
+    expect(
+      createSettingsStore(() => memoryStorage(bad)).getState(),
+    ).toMatchObject({ sound: true, haptics: true })
   })
 
   it('ignores saved data that is not an object', () => {

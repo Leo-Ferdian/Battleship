@@ -64,6 +64,16 @@ describe('ResultScreen', () => {
     expect(await axeViolations(view.container)).toEqual([])
   })
 
+  it('plays the win or lose jingle once', async () => {
+    const env = await endedGame()
+    renderWithEnv(<App />, env)
+    await screen.findByRole('heading', { level: 1 })
+    const jingles = (env.services.sound as unknown as { played: string[] })
+      .played
+    expect(jingles).toHaveLength(1)
+    expect(['win', 'lose']).toContain(jingles[0])
+  })
+
   it('"Main lagi" starts a fresh placement', async () => {
     const env = await endedGame()
     renderWithEnv(<App />, env)

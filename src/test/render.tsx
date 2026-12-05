@@ -16,6 +16,7 @@ import {
   huntTargetStrategy,
   type ShotStrategy,
 } from '../engine'
+import { createSilentPlayer } from '../audio/player'
 import { createTurnController } from '../store/turnController'
 import { createI18n, type Language } from '../i18n'
 import { createGameStore } from '../store/gameStore'
@@ -67,7 +68,12 @@ export function createTestEnv(
     settings,
     game,
     i18n,
-    services: { controller, director, effects: director },
+    services: {
+      controller,
+      director,
+      effects: director,
+      sound: createSilentPlayer(),
+    },
   }
 }
 

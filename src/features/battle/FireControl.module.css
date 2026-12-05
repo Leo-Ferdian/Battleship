@@ -29,3 +29,14 @@
   color: var(--color-text-secondary);
   font-size: 12px;
 }
+
+/* Tombol siap: berdenyut halus saat ada target dan giliran Anda. */
+.fire[data-dimmed='false'] {
+  animation: armed 1.8s ease-in-out infinite;
+}
+
+@keyframes armed {
+  50% {
+    box-shadow: 0 0 0 4px var(--color-accent-wash);
+  }
+}
