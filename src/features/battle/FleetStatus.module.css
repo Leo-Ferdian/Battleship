@@ -66,3 +66,20 @@
   font-family: var(--font-mono);
   font-size: 12px;
 }
+
+/* Lampu yang baru padam membal sebentar. */
+.lamp[data-state='hit'] {
+  animation: lamp-pop 320ms var(--ease-out) both;
+}
+
+@keyframes lamp-pop {
+  0% {
+    transform: scale(1.5);
+  }
+  60% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}

@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { AnimationDirector } from '../animation/director'
 import type { EffectsFeed } from '../animation/visualDirector'
+import type { SoundPlayer } from '../audio/player'
 import type { TurnController } from '../store/turnController'
 
 export interface Controller {
@@ -8,6 +9,8 @@ export interface Controller {
   director: AnimationDirector
   /** What is playing on the boards right now, for the effects layer to draw. */
   effects: EffectsFeed
+  /** Sounds and vibration that are not tied to a board effect (the result jingle). */
+  sound: SoundPlayer
 }
 
 export const ControllerContext = createContext<Controller | null>(null)

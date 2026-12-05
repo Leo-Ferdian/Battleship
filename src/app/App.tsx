@@ -41,13 +41,27 @@ export function App() {
     )
   }
 
-  if (phase === 'menu') {
-    return (
-      <MenuScreen onStart={() => game.getState().newGame(Date.now() >>> 0)} />
-    )
-  }
-  if (phase === 'placement') return <PlacementScreen />
-  // The battle screen stays up until the last sinking has finished playing.
-  if (phase === 'gameOver' && turnPhase === 'idle') return <ResultScreen />
-  return <BattleScreen />
+  // The key restarts the fade-in whenever the screen changes.
+  const screen =
+    phase === 'menu'
+      ? 'menu'
+      : phase === 'placement'
+        ? 'placement'
+        : // The battle screen stays up until the last sinking has finished playing.
+          phase === 'gameOver' && turnPhase === 'idle'
+          ? 'result'
+          : 'battle'
+  return (
+    <div key={screen} className="screen-enter">
+      {screen === 'menu' ? (
+        <MenuScreen onStart={() => game.getState().newGame(Date.now() >>> 0)} />
+      ) : screen === 'placement' ? (
+        <PlacementScreen />
+      ) : screen === 'result' ? (
+        <ResultScreen />
+      ) : (
+        <BattleScreen />
+      )}
+    </div>
+  )
 }

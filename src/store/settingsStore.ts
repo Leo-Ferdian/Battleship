@@ -14,12 +14,16 @@ export interface Settings {
   language: Language
   autoSwitchToDeck: boolean
   reducedMotion: ReducedMotion
+  sound: boolean
+  haptics: boolean
 }
 
 export interface SettingsActions {
   setLanguage(language: Language): void
   setAutoSwitchToDeck(value: boolean): void
   setReducedMotion(value: ReducedMotion): void
+  setSound(value: boolean): void
+  setHaptics(value: boolean): void
 }
 
 export type SettingsStore = Settings & SettingsActions
@@ -32,6 +36,8 @@ export const DEFAULT_SETTINGS: Settings = {
   language: 'id',
   autoSwitchToDeck: true,
   reducedMotion: 'system',
+  sound: true,
+  haptics: true,
 }
 
 /** localStorage can throw (private mode, blocked site data). This never does. */
@@ -76,6 +82,8 @@ function sanitize(saved: unknown): Partial<Settings> {
   if (motion === 'system' || motion === 'on' || motion === 'off') {
     clean.reducedMotion = motion
   }
+  if (typeof data['sound'] === 'boolean') clean.sound = data['sound']
+  if (typeof data['haptics'] === 'boolean') clean.haptics = data['haptics']
   return clean
 }
 
@@ -95,6 +103,8 @@ export function createSettingsStore(
         setLanguage: (language) => set({ language }),
         setAutoSwitchToDeck: (autoSwitchToDeck) => set({ autoSwitchToDeck }),
         setReducedMotion: (reducedMotion) => set({ reducedMotion }),
+        setSound: (sound) => set({ sound }),
+        setHaptics: (haptics) => set({ haptics }),
       }),
       {
         name: SETTINGS_STORAGE_KEY,
@@ -103,6 +113,8 @@ export function createSettingsStore(
           language: state.language,
           autoSwitchToDeck: state.autoSwitchToDeck,
           reducedMotion: state.reducedMotion,
+          sound: state.sound,
+          haptics: state.haptics,
         }),
         merge: (saved, current) => ({ ...current, ...sanitize(saved) }),
       },

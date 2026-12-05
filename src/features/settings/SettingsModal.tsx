@@ -19,6 +19,9 @@ export function SettingsModal({
   const { settings } = useStores()
   const autoSwitch = useSettings((state) => state.autoSwitchToDeck)
   const reducedMotion = useSettings((state) => state.reducedMotion)
+  const sound = useSettings((state) => state.sound)
+  const haptics = useSettings((state) => state.haptics)
+  const soundHintId = useId()
   const autoSwitchHintId = useId()
   const motionHintId = useId()
 
@@ -43,6 +46,33 @@ export function SettingsModal({
         </label>
         <p id={autoSwitchHintId} className={styles['hint']}>
           {t('settings.autoSwitchHint')}
+        </p>
+      </div>
+
+      <div className={styles['field']}>
+        <label className={styles['check']}>
+          <input
+            type="checkbox"
+            checked={sound}
+            onChange={(event) =>
+              settings.getState().setSound(event.target.checked)
+            }
+          />
+          <span>{t('settings.sound')}</span>
+        </label>
+        <label className={styles['check']}>
+          <input
+            type="checkbox"
+            checked={haptics}
+            aria-describedby={soundHintId}
+            onChange={(event) =>
+              settings.getState().setHaptics(event.target.checked)
+            }
+          />
+          <span>{t('settings.haptics')}</span>
+        </label>
+        <p id={soundHintId} className={styles['hint']}>
+          {t('settings.hapticsHint')}
         </p>
       </div>
 

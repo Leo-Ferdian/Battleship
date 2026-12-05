@@ -5,6 +5,8 @@ import {
   resolveReducedMotion,
   systemPrefersReducedMotion,
 } from '../animation/useReducedMotion'
+import { createSoundPlayer } from '../audio/player'
+import { createSoundDirector } from '../audio/soundDirector'
 import { createSeededRng, huntTargetStrategy } from '../engine'
 import type { GameStoreApi } from '../store/gameStore'
 import type { SettingsStoreApi } from '../store/settingsStore'
@@ -25,7 +27,11 @@ export function createServices(
         systemPrefersReducedMotion(),
       ),
   })
-  const director = createVisualDirector(timed)
+  const sound = createSoundPlayer({
+    soundOn: () => settings.getState().sound,
+    hapticsOn: () => settings.getState().haptics,
+  })
+  const director = createVisualDirector(createSoundDirector(timed, sound))
   const controller = createTurnController({
     director,
     rng: createSeededRng(seed),
@@ -33,5 +39,5 @@ export function createServices(
     store: game,
     getSettings: () => settings.getState(),
   })
-  return { controller, director, effects: director }
+  return { controller, director, effects: director, sound }
 }

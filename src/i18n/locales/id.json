@@ -23,6 +23,9 @@
     "language": "Bahasa",
     "autoSwitch": "Beralih otomatis ke Dek saat giliran komputer",
     "autoSwitchHint": "Layar pindah ke papan Anda saat komputer menembak, lalu kembali ke radar.",
+    "sound": "Suara efek",
+    "haptics": "Getar di ponsel",
+    "hapticsHint": "Getaran hanya bekerja di perangkat dan browser yang mendukungnya.",
     "reducedMotion": "Kurangi gerakan",
     "reducedMotionHint": "Mematikan getaran, riak, dan sapuan radar.",
     "motion": {
@@ -207,6 +210,8 @@
     "accuracy": "Akurasi",
     "shipsLeft": "Kapal Anda tersisa",
     "ofTotal": "{{count}} dari {{total}}",
+    "stampWin": "MISI SELESAI",
+    "stampLose": "MISI GAGAL",
     "playAgain": "Main lagi",
     "boardLabel": "Papan musuh, terbuka"
   },
