@@ -1,11 +1,51 @@
+/* Koin dua sisi: berputar lalu mendarat di sisi hasilnya (ANDA atau KOMPUTER). */
 .coin {
-  width: 56px;
-  height: 56px;
+  position: relative;
+  width: 96px;
+  height: 96px;
   margin: 0 auto var(--space-4);
+  transform-style: preserve-3d;
+  animation: toss var(--dur-coin) var(--ease-out) both;
+}
+
+/* Tiga putaran penuh berakhir di sisi ANDA; tiga setengah putaran di sisi KOMPUTER. */
+.coin[data-first='ai'] {
+  --end: 1260deg;
+}
+
+.coin[data-first='player'] {
+  --end: 1080deg;
+}
+
+/* Kurangi gerakan: tidak berputar, langsung menunjukkan sisi hasil. */
+.coin[data-still='true'] {
+  animation: none;
+  transform: rotateY(var(--end));
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
   border: 3px solid var(--color-accent);
   border-radius: 50%;
   background: var(--color-bg-raised);
-  animation: toss var(--dur-coin) var(--ease-in-out) both;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  backface-visibility: hidden;
+}
+
+.face[data-face='ai'] {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  transform: rotateY(180deg);
+}
+
+.coin[data-landed='true'] .face {
+  box-shadow: 0 0 0 4px var(--color-accent-wash);
 }
 
 @keyframes toss {
@@ -13,9 +53,66 @@
     transform: translateY(0) rotateY(0);
   }
   50% {
-    transform: translateY(-24px) rotateY(540deg);
+    transform: translateY(-36px) rotateY(calc(var(--end) / 2));
   }
   to {
-    transform: translateY(0) rotateY(1080deg);
+    transform: translateY(0) rotateY(var(--end));
   }
+}
+
+/* Hasil: besar dan jelas, muncul setelah koin mendarat. */
+.result {
+  min-height: 2.6em;
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.result[data-shown='true'] {
+  animation: result-in 320ms var(--ease-out) both;
+}
+
+@keyframes result-in {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Batang tipis: berkurang selama hasil ditampilkan, sampai permainan dimulai. */
+.bar {
+  height: 2px;
+  margin-bottom: var(--space-3);
+  background: var(--color-accent);
+  transform-origin: left;
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+.bar[data-running='true'] {
+  opacity: 1;
+  animation: drain var(--hold) linear both;
+}
+
+@keyframes drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.hint {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  text-align: center;
 }

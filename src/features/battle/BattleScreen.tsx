@@ -21,7 +21,6 @@ import { isShipSunk, shipCells, type Coord } from '../../engine'
 import { CoinTossOverlay } from './CoinTossOverlay'
 import { Announcer } from './Announcer'
 import { CoachCard } from './CoachCard'
-import { DeckAlert } from './DeckAlert'
 import { CommLog } from './CommLog'
 import { boardHitBy } from './boardHitBy'
 import { EffectsLayer } from './EffectsLayer'
@@ -223,11 +222,6 @@ export function BattleScreen() {
             <span aria-hidden="true" className={styles['bolt']} />
             {/* Keyed by view: switching remounts it, which replays the scan transition. */}
             <div key={view} className={styles['scan']}>
-              <DeckAlert
-                active={deckAlert}
-                onShowDeck={() => store().setViewMode('deck')}
-                onDismiss={() => store().dismissDeckAlert()}
-              />
               <div className={styles['boardWrap']} data-blink={blink}>
                 {view === 'radar' ? (
                   <Board

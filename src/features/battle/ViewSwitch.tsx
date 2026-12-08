@@ -7,7 +7,7 @@ import styles from './ViewSwitch.module.css'
 export interface ViewSwitchProps {
   view: ViewMode
   onChange: (view: ViewMode) => void
-  /** The computer shot while the radar was showing. Lights a lamp on the Deck button. */
+  /** The computer shot while the radar was showing. Lights a red lamp in the corner of the Deck button. */
   alert: boolean
 }
 

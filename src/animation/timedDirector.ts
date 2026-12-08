@@ -1,4 +1,5 @@
 import { AbortError, type AnimationDirector, type Effect } from './director'
+import { MOTION_MS } from './timings'
 
 /** How long each kind of effect lasts. `wait` carries its own length. */
 export type EffectDurations = Readonly<
@@ -16,6 +17,18 @@ const REDUCED_MOTION_FACTOR = 0.25
 
 /** The banner carries the news when the animation is gone, so it stays on screen longer. */
 const REDUCED_MOTION_BANNER_FACTOR = 0.6
+
+/** With reduced motion: the coin does not spin, but its result stays long enough to read. */
+function reducedLength(
+  kind: Exclude<Effect['kind'], 'wait'>,
+  base: number,
+): number {
+  if (kind === 'coin') return MOTION_MS.coinHold
+  return (
+    base *
+    (kind === 'banner' ? REDUCED_MOTION_BANNER_FACTOR : REDUCED_MOTION_FACTOR)
+  )
+}
 
 interface Pending {
   timer: ReturnType<typeof setTimeout>
@@ -40,10 +53,7 @@ export function createTimedDirector({
       const base = effect.kind === 'wait' ? effect.ms : durations[effect.kind]
       const ms =
         effect.kind !== 'wait' && isReducedMotion()
-          ? base *
-            (effect.kind === 'banner'
-              ? REDUCED_MOTION_BANNER_FACTOR
-              : REDUCED_MOTION_FACTOR)
+          ? reducedLength(effect.kind, base)
           : base
       return new Promise<void>((resolve, reject) => {
         const entry: Pending = {

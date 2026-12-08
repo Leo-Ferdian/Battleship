@@ -10,7 +10,6 @@ import { CoachCard } from './CoachCard'
 import { FireControl } from './FireControl'
 import { describeLogEvent } from './logText'
 import { MiniBoard } from './MiniBoard'
-import { DeckAlert } from './DeckAlert'
 
 describe('CoachCard', () => {
   it('goes through the tips one at a time and finishes on the last', async () => {
@@ -93,34 +92,5 @@ describe('MiniBoard', () => {
     expect((picture as HTMLElement).style.getPropertyValue('--cell-min')).toBe(
       '0px',
     )
-  })
-})
-
-describe('DeckAlert', () => {
-  it('shows nothing until the computer shoots, then offers to show the deck or to dismiss', async () => {
-    const onShowDeck = vi.fn()
-    const onDismiss = vi.fn()
-    const quiet = renderWithEnv(
-      <DeckAlert
-        active={false}
-        onShowDeck={onShowDeck}
-        onDismiss={onDismiss}
-      />,
-    )
-    expect(screen.getByRole('status').textContent).toBe('')
-    quiet.unmount()
-    const { container } = renderWithEnv(
-      <DeckAlert active onShowDeck={onShowDeck} onDismiss={onDismiss} />,
-    )
-    expect(screen.getByRole('status').textContent).toContain(
-      'Komputer menembak saat Anda di radar.',
-    )
-    expect(await axeViolations(container)).toEqual([])
-    await userEvent.click(screen.getByRole('button', { name: 'Lihat Dek' }))
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Tutup peringatan' }),
-    )
-    expect(onShowDeck).toHaveBeenCalledTimes(1)
-    expect(onDismiss).toHaveBeenCalledTimes(1)
   })
 })

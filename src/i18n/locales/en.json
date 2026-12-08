@@ -89,11 +89,7 @@
   "view": {
     "radar": "Enemy radar",
     "deck": "Your deck",
-    "label": "Screen view",
-    "alert": "The computer fired while you were on radar.",
-    "alertTitle": "Warning",
-    "alertAction": "Show deck",
-    "alertDismiss": "Dismiss warning"
+    "label": "Screen view"
   },
   "placement": {
     "title": "Fleet placement",
@@ -185,7 +181,11 @@
     "player": "You fire first.",
     "ai": "The computer fires first.",
     "hint": "Press Esc or Skip to start right away.",
-    "skip": "Skip"
+    "skip": "Skip",
+    "face": {
+      "player": "YOU",
+      "ai": "COMPUTER"
+    }
   },
   "exit": {
     "title": "Leave the game?",
@@ -214,7 +214,7 @@
     "notice": {
       "selectTargetFirst": "Select a target first",
       "alreadyShot": "{{coord}} was already shot",
-      "attackedWhileRadar": "Warning: the computer fired. Check Your deck.",
+      "attackedWhileRadar": "The computer fired while you were watching the radar.",
       "placeAllShips": "Place all ships first"
     },
     "gameOver": {

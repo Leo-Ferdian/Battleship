@@ -89,11 +89,7 @@
   "view": {
     "radar": "Radar musuh",
     "deck": "Dek Anda",
-    "label": "Tampilan layar",
-    "alert": "Komputer menembak saat Anda di radar.",
-    "alertTitle": "Peringatan",
-    "alertAction": "Lihat Dek",
-    "alertDismiss": "Tutup peringatan"
+    "label": "Tampilan layar"
   },
   "placement": {
     "title": "Penempatan armada",
@@ -185,7 +181,11 @@
     "player": "Anda menembak lebih dulu.",
     "ai": "Komputer menembak lebih dulu.",
     "hint": "Tekan Esc atau Lewati untuk langsung mulai.",
-    "skip": "Lewati"
+    "skip": "Lewati",
+    "face": {
+      "player": "ANDA",
+      "ai": "KOMPUTER"
+    }
   },
   "exit": {
     "title": "Keluar dari permainan?",
@@ -214,7 +214,7 @@
     "notice": {
       "selectTargetFirst": "Pilih target dulu",
       "alreadyShot": "{{coord}} sudah ditembak",
-      "attackedWhileRadar": "Peringatan: komputer menembak. Cek Dek Anda.",
+      "attackedWhileRadar": "Komputer menembak saat Anda melihat radar.",
       "placeAllShips": "Tempatkan semua kapal dulu"
     },
     "gameOver": {
