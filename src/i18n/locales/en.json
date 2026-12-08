@@ -90,7 +90,10 @@
     "radar": "Enemy radar",
     "deck": "Your deck",
     "label": "Screen view",
-    "alert": "The computer fired while you were on the radar. Check Your deck."
+    "alert": "The computer fired while you were on radar.",
+    "alertTitle": "Warning",
+    "alertAction": "Show deck",
+    "alertDismiss": "Dismiss warning"
   },
   "placement": {
     "title": "Fleet placement",
@@ -168,7 +171,7 @@
     "target": "Target",
     "none": "—",
     "button": "Fire",
-    "hint": "Click a cell to lock a target. Click it again, press Enter, or press Fire to shoot. Esc cancels.",
+    "hint": "Click again or press Enter to fire. Esc cancels.",
     "lastTitle": "Your last shot",
     "lastNone": "None yet",
     "last": {
@@ -237,9 +240,6 @@
   "banner": {
     "player": "Enemy {{ship}} sunk!",
     "ai": "Your {{ship}} sunk!"
-  },
-  "miniDeck": {
-    "title": "Your deck"
   },
   "coach": {
     "title": "Tips",

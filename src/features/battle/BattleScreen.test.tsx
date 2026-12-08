@@ -200,14 +200,14 @@ describe('BattleScreen: views', () => {
     await userEvent.click(s.cell(3, 3))
     await waitFor(() => expect(s.env.game.getState().turnPhase).toBe('idle'))
     expect(
-      screen.getByText(/Komputer menembak saat Anda melihat radar/),
+      screen.getByText(/Komputer menembak saat Anda di radar/),
     ).toBeTruthy()
     expect(
       within(log()).getByText(/Peringatan: komputer menembak/),
     ).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: /Dek Anda/ }))
     expect(
-      screen.queryByText(/Komputer menembak saat Anda melihat radar/),
+      screen.queryByText(/Komputer menembak saat Anda di radar/),
     ).toBeNull()
   })
 })

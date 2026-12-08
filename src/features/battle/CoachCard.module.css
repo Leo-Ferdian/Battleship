@@ -13,7 +13,7 @@
 
 .text {
   margin: 0 0 var(--space-3);
-  min-height: 3.6em;
+  min-height: 2.6em;
 }
 
 .actions {

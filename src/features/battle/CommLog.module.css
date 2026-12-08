@@ -6,8 +6,8 @@
 }
 
 .list {
-  /* Lima baris terakhir terlihat, sisanya digulir. */
-  height: calc(var(--log-line) * 5);
+  /* Paling sedikit 10 baris terlihat; di desktop mengisi sisa kolom. Sisanya digulir. */
+  height: calc(var(--log-line) * 10);
   overflow-y: auto;
   font-family: var(--font-mono);
   font-size: 12px;
@@ -95,4 +95,16 @@
 /* Baris paling atas memudar saat digulir, supaya tidak terpotong kasar. */
 .list {
   mask-image: linear-gradient(to bottom, transparent, #000 14px);
+}
+
+@media (min-width: 1100px) {
+  .panel {
+    flex: 1 1 0;
+  }
+
+  .list {
+    flex: 1 1 0;
+    height: auto;
+    min-height: calc(var(--log-line) * 3);
+  }
 }

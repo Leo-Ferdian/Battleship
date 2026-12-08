@@ -2,7 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useController } from '../../app/controller'
 import { matchesShortcut } from '../../app/shortcuts'
-import { WIDE_SCREEN_QUERY, useMediaQuery } from '../../app/useMediaQuery'
+import {
+  DESKTOP_QUERY,
+  WIDE_SCREEN_QUERY,
+  useMediaQuery,
+} from '../../app/useMediaQuery'
 import { useGame, useSettings, useStores } from '../../app/stores'
 import type { LogEvent } from '../../store/gameStore'
 import { Board } from '../../components/Board/Board'
@@ -17,12 +21,13 @@ import { isShipSunk, shipCells, type Coord } from '../../engine'
 import { CoinTossOverlay } from './CoinTossOverlay'
 import { Announcer } from './Announcer'
 import { CoachCard } from './CoachCard'
+import { DeckAlert } from './DeckAlert'
 import { CommLog } from './CommLog'
 import { boardHitBy } from './boardHitBy'
 import { EffectsLayer } from './EffectsLayer'
 import { FireControl, type LastShot } from './FireControl'
 import { FleetStatus } from './FleetStatus'
-import { MiniDeck } from './MiniDeck'
+import { MiniBoard } from './MiniBoard'
 import { useActiveEffects } from './useActiveEffects'
 import { ViewSwitch } from './ViewSwitch'
 import { deckFleetStatus, radarFleetStatus } from './fleetLamps'
@@ -60,6 +65,7 @@ export function BattleScreen() {
   const deckAlert = useGame((s) => s.deckAlert)
   const active = useActiveEffects()
   const wide = useMediaQuery(WIDE_SCREEN_QUERY)
+  const desktop = useMediaQuery(DESKTOP_QUERY)
   const [blink, setBlink] = useState(false)
   const [confirmExit, setConfirmExit] = useState(false)
 
@@ -217,6 +223,11 @@ export function BattleScreen() {
             <span aria-hidden="true" className={styles['bolt']} />
             {/* Keyed by view: switching remounts it, which replays the scan transition. */}
             <div key={view} className={styles['scan']}>
+              <DeckAlert
+                active={deckAlert}
+                onShowDeck={() => store().setViewMode('deck')}
+                onDismiss={() => store().dismissDeckAlert()}
+              />
               <div className={styles['boardWrap']} data-blink={blink}>
                 {view === 'radar' ? (
                   <Board
@@ -249,32 +260,49 @@ export function BattleScreen() {
         </div>
 
         <div className={styles['side']}>
-          {!coachSeen && (
-            <CoachCard onDone={() => settings.getState().setCoachSeen(true)} />
-          )}
-          <CommLog
-            events={log}
-            drawer={wide ? undefined : { defaultOpen: true }}
-          />
-          <div className={styles['fireSlot']}>
+          <div className={styles['sideInner']}>
             <FireControl
               target={target}
               dimmed={dimmed}
               onFire={onFire}
               last={lastShot}
             />
+            {!coachSeen && (
+              <CoachCard
+                onDone={() => settings.getState().setCoachSeen(true)}
+              />
+            )}
+            <CommLog
+              events={log}
+              drawer={wide ? undefined : { defaultOpen: true }}
+            />
           </div>
         </div>
 
         <div key={view} className={cx(styles['fleet'], styles['fleetSwap'])}>
-          <FleetStatus
-            side={view}
-            lamps={lamps}
-            drawer={wide ? undefined : { defaultOpen: false }}
-          />
-          {wide && view === 'radar' && (
-            <MiniDeck board={boards.player} active={active} />
-          )}
+          <div className={styles['fleetInner']}>
+            <FleetStatus
+              side={view}
+              lamps={lamps}
+              drawer={wide ? undefined : { defaultOpen: false }}
+            />
+            {desktop &&
+              (view === 'radar' ? (
+                <MiniBoard
+                  side="player"
+                  board={boards.player}
+                  ships={boards.player.ships}
+                  active={active}
+                />
+              ) : (
+                <MiniBoard
+                  side="ai"
+                  board={boards.ai}
+                  ships={enemySunk}
+                  active={active}
+                />
+              ))}
+          </div>
         </div>
       </div>
 

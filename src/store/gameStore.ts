@@ -130,6 +130,7 @@ export interface GameStoreActions {
   addNotice(code: NoticeCode, coord?: Coord): void
   /** Light the warning lamp on the view switch. */
   raiseDeckAlert(): void
+  dismissDeckAlert(): void
   /** Used by the turn controller. */
   setTurnPhase(phase: TurnPhase): void
   /** Used by the turn controller: save a finished shot to the game, the log, and the stats. */
@@ -328,6 +329,9 @@ export function createGameStore(): GameStoreApi {
 
     raiseDeckAlert() {
       set({ deckAlert: true })
+    },
+    dismissDeckAlert() {
+      set({ deckAlert: false })
     },
 
     setTurnPhase(phase) {

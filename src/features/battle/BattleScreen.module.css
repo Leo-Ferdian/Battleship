@@ -66,6 +66,11 @@
 
 .side {
   grid-area: side;
+  min-width: 0;
+}
+
+.sideInner,
+.fleetInner {
   display: grid;
   gap: var(--space-4);
 }
@@ -162,7 +167,10 @@
 .scan {
   position: relative;
   /* Papan juga dibatasi tinggi layar, supaya bingkai dan saklar tidak terpotong. */
-  width: min(100%, 600px, max(320px, calc((100dvh - 262px) / 1.1)));
+  width: var(
+    --board-w,
+    min(100%, 600px, max(320px, calc((100dvh - 262px) / 1.1)))
+  );
   /* Ruang di bawah papan untuk peluncur rudal. */
   padding-bottom: 7%;
   animation: scan-in var(--dur-view-switch) var(--ease-in-out) both;
@@ -266,15 +274,6 @@ html[data-reduced-motion='true'] .scan::after {
       'fleet';
     gap: var(--space-3);
   }
-
-  .side {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .fireSlot {
-    order: -1;
-  }
 }
 
 .statsDivider {
@@ -283,8 +282,58 @@ html[data-reduced-motion='true'] .scan::after {
   background: var(--color-line-strong);
 }
 
-/* Kolom kiri: lampu armada lalu mini dek. */
-.fleet {
-  display: grid;
-  gap: var(--space-4);
+/*
+ * Desktop (1100 px ke atas): ukuran papan dihitung dari tinggi layar, bingkai konsol dibuat
+ * pas selebar papan, dan kedua kolom samping setinggi bingkai. Isi kolom samping tidak ikut
+ * menentukan tinggi baris (diletakkan absolut), jadi tidak ada halaman yang memanjang.
+ */
+@media (min-width: 1100px) {
+  .screen {
+    max-width: 1440px;
+  }
+
+  .columns {
+    /* Tinggi bingkai = 1,07 x lebar papan + ±200 px untuk atas, saklar, dan jarak. */
+    --board-w: min(720px, max(420px, calc((100dvh - 206px) / 1.07)));
+    grid-template-columns:
+      minmax(250px, 300px)
+      calc(var(--board-w) + 2 * var(--space-5))
+      minmax(300px, 360px);
+    justify-content: center;
+    align-items: stretch;
+    /* Layar tinggi: blok tiga kolom berada di tengah, bukan ditarik sampai bawah. */
+    align-self: center;
+    width: 100%;
+  }
+
+  .console {
+    max-width: none;
+    height: 100%;
+    align-content: start;
+  }
+
+  .side,
+  .fleet {
+    position: relative;
+  }
+
+  .sideInner,
+  .fleetInner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* Jaga-jaga di layar sangat pendek: isi yang berlebih terpotong, halaman tidak memanjang. */
+  .sideInner {
+    overflow: clip;
+    overflow-clip-margin: 4px;
+  }
+
+  /* Papan mini disembunyikan oleh pertanyaan kontainer bila kolom terlalu pendek. */
+  .fleetInner {
+    container-type: size;
+  }
 }

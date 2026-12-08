@@ -227,7 +227,7 @@ export function EffectsLayer({
   return (
     <div aria-hidden="true" className={styles['layer']}>
       <svg viewBox={`0 0 ${SPAN} ${SPAN}`} className={styles['svg']}>
-        {board === 'ai' && !reduced && <Launcher />}
+        {board === 'ai' && !reduced && !compact && <Launcher />}
         {mine.map(({ id, effect }) => {
           if (reduced) return null
           const from = launchPoint(effect.by, BOARD_SIZE)

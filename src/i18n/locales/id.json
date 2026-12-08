@@ -90,7 +90,10 @@
     "radar": "Radar musuh",
     "deck": "Dek Anda",
     "label": "Tampilan layar",
-    "alert": "Komputer menembak saat Anda melihat radar. Cek Dek Anda."
+    "alert": "Komputer menembak saat Anda di radar.",
+    "alertTitle": "Peringatan",
+    "alertAction": "Lihat Dek",
+    "alertDismiss": "Tutup peringatan"
   },
   "placement": {
     "title": "Penempatan armada",
@@ -168,7 +171,7 @@
     "target": "Target",
     "none": "—",
     "button": "Tembak",
-    "hint": "Klik sel untuk mengunci target. Klik lagi, tekan Enter, atau Tembak untuk menembak. Esc membatalkan.",
+    "hint": "Klik lagi atau tekan Enter untuk menembak. Esc membatalkan.",
     "lastTitle": "Tembakan terakhir Anda",
     "lastNone": "Belum ada",
     "last": {
@@ -237,9 +240,6 @@
   "banner": {
     "player": "{{ship}} musuh tenggelam!",
     "ai": "{{ship}} Anda tenggelam!"
-  },
-  "miniDeck": {
-    "title": "Dek Anda"
   },
   "coach": {
     "title": "Petunjuk",

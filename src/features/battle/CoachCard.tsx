@@ -16,10 +16,10 @@ export function CoachCard({ onDone }: { onDone: () => void }) {
   const [step, setStep] = useState(0)
   const last = step === STEPS - 1
   return (
-    <ConsolePanel title={t('coach.title')} className={styles['card']}>
-      <p className={styles['count']}>
-        {t('coach.step', { current: step + 1, total: STEPS })}
-      </p>
+    <ConsolePanel
+      title={`${t('coach.title')} · ${t('coach.step', { current: step + 1, total: STEPS })}`}
+      className={styles['card']}
+    >
       <p className={styles['text']}>
         {t(`coach.steps.${STEP_KEYS[step] ?? 'one'}`)}
       </p>
