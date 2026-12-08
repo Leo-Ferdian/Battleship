@@ -16,6 +16,8 @@ export interface Settings {
   reducedMotion: ReducedMotion
   sound: boolean
   haptics: boolean
+  /** True once the first-battle tips have been read or skipped. */
+  coachSeen: boolean
 }
 
 export interface SettingsActions {
@@ -24,6 +26,7 @@ export interface SettingsActions {
   setReducedMotion(value: ReducedMotion): void
   setSound(value: boolean): void
   setHaptics(value: boolean): void
+  setCoachSeen(value: boolean): void
 }
 
 export type SettingsStore = Settings & SettingsActions
@@ -34,10 +37,11 @@ export const SETTINGS_STORAGE_KEY = 'battleship:settings:v1'
 
 export const DEFAULT_SETTINGS: Settings = {
   language: 'id',
-  autoSwitchToDeck: true,
+  autoSwitchToDeck: false,
   reducedMotion: 'system',
   sound: true,
   haptics: true,
+  coachSeen: false,
 }
 
 /** localStorage can throw (private mode, blocked site data). This never does. */
@@ -84,6 +88,8 @@ function sanitize(saved: unknown): Partial<Settings> {
   }
   if (typeof data['sound'] === 'boolean') clean.sound = data['sound']
   if (typeof data['haptics'] === 'boolean') clean.haptics = data['haptics']
+  if (typeof data['coachSeen'] === 'boolean')
+    clean.coachSeen = data['coachSeen']
   return clean
 }
 
@@ -105,6 +111,7 @@ export function createSettingsStore(
         setReducedMotion: (reducedMotion) => set({ reducedMotion }),
         setSound: (sound) => set({ sound }),
         setHaptics: (haptics) => set({ haptics }),
+        setCoachSeen: (coachSeen) => set({ coachSeen }),
       }),
       {
         name: SETTINGS_STORAGE_KEY,
@@ -115,7 +122,15 @@ export function createSettingsStore(
           reducedMotion: state.reducedMotion,
           sound: state.sound,
           haptics: state.haptics,
+          coachSeen: state.coachSeen,
         }),
+        // Version 1: the screen no longer switches by itself unless asked. A saved `true`
+        // was only the old default, so it is reset once.
+        version: 1,
+        migrate: (saved, version) =>
+          version < 1 && typeof saved === 'object' && saved !== null
+            ? { ...saved, autoSwitchToDeck: false }
+            : saved,
         merge: (saved, current) => ({ ...current, ...sanitize(saved) }),
       },
     ),

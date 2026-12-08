@@ -21,8 +21,6 @@ import {
 import { useProgress } from './effects/useProgress'
 
 const SPAN = BOARD_SIZE * CELL
-/** The sunk ship drawn by the board is dimmed to this; the effect ends on the same value. */
-const SUNK_OPACITY = 0.35
 const SHIP_SCALE = CELL / 40
 
 type Shot = Extract<BoardEffect, { coord: Coord }>
@@ -134,7 +132,7 @@ function Sink({ effect }: { effect: Sink }) {
   const col = Math.min(...cols)
   const vertical = new Set(cols).size === 1 && cells.length > 1
   const length = cells.length
-  const frame = sinkFrame(p, SUNK_OPACITY)
+  const frame = sinkFrame(p)
   const centre = vertical
     ? { x: (col + 0.5) * CELL, y: (row + length / 2) * CELL }
     : { x: (col + length / 2) * CELL, y: (row + 0.5) * CELL }
@@ -206,6 +204,8 @@ export interface EffectsLayerProps {
   /** Which board this layer sits on. Effects for the other board are not drawn. */
   board: Side
   active: readonly ActiveEffect[]
+  /** For the small deck: no banner, which would not fit. */
+  compact?: boolean
 }
 
 /**
@@ -214,7 +214,11 @@ export interface EffectsLayerProps {
  * screen readers. With reduced motion, hits, misses and sinkings become a short colour change
  * and the moving effects are left out.
  */
-export function EffectsLayer({ board, active }: EffectsLayerProps) {
+export function EffectsLayer({
+  board,
+  active,
+  compact = false,
+}: EffectsLayerProps) {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
   const flashTime = { '--flash-ms': `${REDUCED_FLASH_MS}ms` } as CSSProperties
@@ -223,7 +227,7 @@ export function EffectsLayer({ board, active }: EffectsLayerProps) {
   return (
     <div aria-hidden="true" className={styles['layer']}>
       <svg viewBox={`0 0 ${SPAN} ${SPAN}`} className={styles['svg']}>
-        {board === 'ai' && !reduced && <Launcher />}
+        {board === 'ai' && !reduced && !compact && <Launcher />}
         {mine.map(({ id, effect }) => {
           if (reduced) return null
           const from = launchPoint(effect.by, BOARD_SIZE)
@@ -245,6 +249,7 @@ export function EffectsLayer({ board, active }: EffectsLayerProps) {
       </svg>
       {mine.map(({ id, effect }) => {
         if (effect.kind === 'banner') {
+          if (compact) return null
           return (
             <div
               key={id}

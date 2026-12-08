@@ -85,8 +85,8 @@ describe('BattleScreen: aiming and firing', () => {
     const state = s.env.game.getState()
     expect(state.stats.player.shots).toBe(1)
     expect(state.stats.ai.shots).toBe(1)
-    expect(within(log()).getByText(/^Anda > D4/)).toBeTruthy()
-    expect(within(log()).getByText(/^Musuh > /)).toBeTruthy()
+    expect(within(log()).getByText(/^Anda menembak D4/)).toBeTruthy()
+    expect(within(log()).getByText(/^Komputer menembak /)).toBeTruthy()
     expect(screen.getByText(/Tembakan 1/)).toBeTruthy()
   })
 
@@ -199,15 +199,17 @@ describe('BattleScreen: views', () => {
     await userEvent.click(s.cell(3, 3))
     await userEvent.click(s.cell(3, 3))
     await waitFor(() => expect(s.env.game.getState().turnPhase).toBe('idle'))
+    // The red lamp sits on the Deck button, and the log says why.
+    const deckButton = screen.getByRole('button', { name: /Dek Anda/ })
+    expect(deckButton.querySelector('span[aria-hidden="true"]')).not.toBeNull()
     expect(
-      screen.getByText(/Komputer menembak saat Anda melihat radar/),
+      within(log()).getByText(/Komputer menembak saat Anda melihat radar/),
     ).toBeTruthy()
+    await userEvent.click(deckButton)
     expect(
-      within(log()).getByText(/Peringatan: komputer menembak/),
-    ).toBeTruthy()
-    await userEvent.click(screen.getByRole('button', { name: /Dek Anda/ }))
-    expect(
-      screen.queryByText(/Komputer menembak saat Anda melihat radar/),
+      screen
+        .getByRole('button', { name: /Dek Anda/ })
+        .querySelector('span[aria-hidden="true"]'),
     ).toBeNull()
   })
 })

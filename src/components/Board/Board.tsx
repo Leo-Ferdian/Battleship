@@ -26,6 +26,7 @@ import {
 import { Cell, type CellState } from '../Cell/Cell'
 import { cx } from '../cx'
 import { ShipGlyph } from '../ShipSprite/ShipGlyph'
+import { SUNK_OPACITY, sunkTransform } from '../ShipSprite/sunkLook'
 import styles from './Board.module.css'
 
 const CELL_UNITS = 40
@@ -65,6 +66,10 @@ const ARROWS: Record<string, Coord | undefined> = {
   ArrowDown: { row: 1, col: 0 },
   ArrowLeft: { row: 0, col: -1 },
   ArrowRight: { row: 0, col: 1 },
+}
+
+function shipLength(ship: PlacedShip): number {
+  return shipCells(ship).length
 }
 
 function shipTransform(ship: PlacedShip): string {
@@ -262,7 +267,7 @@ export function Board({
           {allCoords(size).map((coord) => {
             const key = coordKey(coord)
             const shot = model.shotAt.get(key)
-            const state: CellState =
+            const real: CellState =
               shot === undefined
                 ? 'empty'
                 : model.sunkShipAt.has(key)
@@ -270,6 +275,13 @@ export function Board({
                   : shot.outcome === 'miss'
                     ? 'miss'
                     : 'hit'
+            // While an effect sinks a ship, its cells show no marks yet: the marks appear
+            // when the ship has gone down, as in the prototype. Screen readers still hear the truth.
+            const sinkingType = model.sunkShipAt.get(key)
+            const state: CellState =
+              sinkingType !== undefined && hiddenShips.includes(sinkingType)
+                ? 'empty'
+                : real
             const locked =
               lockedTarget !== null &&
               lockedTarget.row === coord.row &&
@@ -280,7 +292,7 @@ export function Board({
                 coord={coord}
                 state={state}
                 locked={locked}
-                label={describe(coord, state, locked)}
+                label={describe(coord, real, locked)}
                 tabbable={
                   coord.row === focused.row && coord.col === focused.col
                 }
@@ -300,8 +312,14 @@ export function Board({
           {model.sunkShips
             .filter((ship) => !hiddenShips.includes(ship.type))
             .map((ship) => (
-              <g key={ship.type} transform={shipTransform(ship)} opacity={0.35}>
-                <ShipGlyph type={ship.type} cell={CELL_UNITS} state="sunk" />
+              <g
+                key={ship.type}
+                transform={shipTransform(ship)}
+                opacity={SUNK_OPACITY}
+              >
+                <g transform={sunkTransform(shipLength(ship), CELL_UNITS)}>
+                  <ShipGlyph type={ship.type} cell={CELL_UNITS} state="sunk" />
+                </g>
               </g>
             ))}
         </svg>

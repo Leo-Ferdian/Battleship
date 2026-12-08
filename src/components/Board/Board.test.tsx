@@ -99,6 +99,32 @@ describe('Board effects support', () => {
   })
 })
 
+describe('Board while a ship sinks', () => {
+  it('shows no marks on the sinking ship yet, but still describes the cells truthfully', () => {
+    const sunk = shot(0, 0, 'sunk', {
+      type: 'destroyer',
+      cells: shipCells(destroyer),
+    })
+    const { container } = renderWithEnv(
+      <Board
+        label="x"
+        ships={[destroyer]}
+        shots={[
+          sunk,
+          shot(0, 1, 'sunk', {
+            type: 'destroyer',
+            cells: shipCells(destroyer),
+          }),
+        ]}
+        hiddenShips={['destroyer']}
+      />,
+    )
+    const cell = container.querySelector('[data-row="0"][data-col="0"]')
+    expect(cell?.querySelector('svg')).toBeNull()
+    expect(cell?.getAttribute('aria-label') ?? '').toContain('tenggelam')
+  })
+})
+
 describe('Board cells', () => {
   const sunkRecord = shot(0, 1, 'sunk', {
     type: 'destroyer',

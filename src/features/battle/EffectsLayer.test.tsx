@@ -69,6 +69,18 @@ describe('EffectsLayer', () => {
     ).toBeNull()
   })
 
+  it('leaves out the launcher and the banner on the small board', () => {
+    const { container } = renderWithEnv(
+      <EffectsLayer
+        board="ai"
+        compact
+        active={list({ kind: 'banner', ship: 'carrier', by: 'player' })}
+      />,
+    )
+    expect(container.querySelector('[data-part="launcher"]')).toBeNull()
+    expect(container.querySelector('[data-effect="banner"]')).toBeNull()
+  })
+
   it('draws the sinking ship itself, whole then sunk, with bubbles', () => {
     const cells = [
       { row: 0, col: 0 },

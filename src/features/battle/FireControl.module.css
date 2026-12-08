@@ -40,3 +40,21 @@
     box-shadow: 0 0 0 4px var(--color-accent-wash);
   }
 }
+
+.last {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-3);
+  border-top: var(--border-thin) solid var(--color-line);
+}
+
+.lastValue {
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.lastValue[data-outcome='hit'],
+.lastValue[data-outcome='sunk'] {
+  color: var(--color-danger);
+}

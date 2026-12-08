@@ -33,7 +33,11 @@ export function FleetStatus({ side, lamps, drawer }: FleetStatusProps) {
   }
 
   return (
-    <ConsolePanel title={t(`battle.fleet.${side}`)} drawer={drawer}>
+    <ConsolePanel
+      title={t(`battle.fleet.${side}`)}
+      drawer={drawer}
+      className={styles['panel']}
+    >
       <ul className={styles['list']}>
         {lamps.map((lamp) => (
           <li

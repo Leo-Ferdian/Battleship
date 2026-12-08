@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isAbortError } from './director'
 import { createTimedDirector } from './timedDirector'
-import { EFFECT_MS } from './timings'
+import { EFFECT_MS, MOTION_MS } from './timings'
 
 describe('createTimedDirector', () => {
   beforeEach(() => vi.useFakeTimers())
@@ -67,6 +67,25 @@ describe('createTimedDirector', () => {
     expect(waitDone).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(1000)
     expect(waitDone).toHaveBeenCalledOnce()
+  })
+
+  it('plays the coin for spin plus hold, or for the hold alone when motion is reduced', async () => {
+    expect(EFFECT_MS.coin).toBe(MOTION_MS.coin + MOTION_MS.coinHold)
+    const normal = setup()
+    const done = vi.fn()
+    void normal.director.play({ kind: 'coin', first: 'ai' }).then(done)
+    await vi.advanceTimersByTimeAsync(EFFECT_MS.coin - 1)
+    expect(done).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(done).toHaveBeenCalledOnce()
+
+    const reduced = setup(true)
+    const doneReduced = vi.fn()
+    void reduced.director.play({ kind: 'coin', first: 'ai' }).then(doneReduced)
+    await vi.advanceTimersByTimeAsync(MOTION_MS.coinHold - 1)
+    expect(doneReduced).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(doneReduced).toHaveBeenCalledOnce()
   })
 
   it('reads the reduced-motion setting again for every effect', async () => {
