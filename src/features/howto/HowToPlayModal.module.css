@@ -61,3 +61,16 @@
 .fleet span {
   min-width: 9em;
 }
+
+.replay {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  justify-items: start;
+}
+
+.replayDone {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}

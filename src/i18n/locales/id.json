@@ -50,7 +50,9 @@
       "hit": "Tanda X: tembakan kena.",
       "sunk": "Kotak penuh: bagian kapal yang sudah tenggelam."
     },
-    "fleetTitle": "Armada"
+    "fleetTitle": "Armada",
+    "replayCoach": "Tampilkan petunjuk di pertempuran lagi",
+    "replayDone": "Petunjuk akan muncul di pertempuran berikutnya."
   },
   "ships": {
     "carrier": "Kapal Induk",
@@ -61,7 +63,17 @@
   },
   "turn": {
     "player": "Giliran Anda",
-    "ai": "Giliran komputer"
+    "ai": "Giliran komputer",
+    "status": {
+      "player": {
+        "idle": "Giliran Anda",
+        "busy": "Menembak…"
+      },
+      "ai": {
+        "thinking": "Komputer membidik…",
+        "firing": "Komputer menembak!"
+      }
+    }
   },
   "a11y": {
     "cell": {
@@ -156,7 +168,14 @@
     "target": "Target",
     "none": "—",
     "button": "Tembak",
-    "hint": "Klik sel untuk mengunci target. Klik lagi, tekan Enter, atau Tembak untuk menembak. Esc membatalkan."
+    "hint": "Klik sel untuk mengunci target. Klik lagi, tekan Enter, atau Tembak untuk menembak. Esc membatalkan.",
+    "lastTitle": "Tembakan terakhir Anda",
+    "lastNone": "Belum ada",
+    "last": {
+      "miss": "{{coord}} · meleset",
+      "hit": "{{coord}} · kena",
+      "sunk": "{{coord}} · {{ship}} tenggelam"
+    }
   },
   "coin": {
     "title": "Undian giliran",
@@ -179,14 +198,14 @@
     "targetLocked": "Target terkunci: {{coord}}",
     "shot": {
       "player": {
-        "miss": "Anda > {{coord}} meleset",
-        "hit": "Anda > {{coord}} kena",
-        "sunk": "Anda > {{coord}} kena, {{ship}} musuh tenggelam"
+        "miss": "Anda menembak {{coord}}: meleset",
+        "hit": "Anda menembak {{coord}}: kena!",
+        "sunk": "Anda menembak {{coord}}: {{ship}} musuh tenggelam!"
       },
       "ai": {
-        "miss": "Musuh > {{coord}} meleset",
-        "hit": "Musuh > {{coord}} mengenai kapal Anda",
-        "sunk": "Musuh > {{coord}} kena, {{ship}} Anda tenggelam"
+        "miss": "Komputer menembak {{coord}}: meleset",
+        "hit": "Komputer menembak {{coord}}: kapal Anda kena!",
+        "sunk": "Komputer menembak {{coord}}: {{ship}} Anda tenggelam!"
       }
     },
     "notice": {
@@ -218,5 +237,21 @@
   "banner": {
     "player": "{{ship}} musuh tenggelam!",
     "ai": "{{ship}} Anda tenggelam!"
+  },
+  "miniDeck": {
+    "title": "Dek Anda"
+  },
+  "coach": {
+    "title": "Petunjuk",
+    "step": "{{current}} dari {{total}}",
+    "next": "Berikutnya",
+    "done": "Mengerti",
+    "skip": "Lewati",
+    "steps": {
+      "one": "Klik sel di radar untuk mengunci target.",
+      "two": "Klik sel yang sama lagi, tekan Enter, atau tombol Tembak untuk menembak.",
+      "three": "Kapal musuh baru terlihat setelah tenggelam. Titik berarti meleset, X berarti kena.",
+      "four": "Lihat kapal Anda di Dek Anda (tombol V atau Tab). Tembakan komputer juga muncul di mini dek."
+    }
   }
 }

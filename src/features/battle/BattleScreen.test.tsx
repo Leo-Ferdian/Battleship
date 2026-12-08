@@ -85,8 +85,8 @@ describe('BattleScreen: aiming and firing', () => {
     const state = s.env.game.getState()
     expect(state.stats.player.shots).toBe(1)
     expect(state.stats.ai.shots).toBe(1)
-    expect(within(log()).getByText(/^Anda > D4/)).toBeTruthy()
-    expect(within(log()).getByText(/^Musuh > /)).toBeTruthy()
+    expect(within(log()).getByText(/^Anda menembak D4/)).toBeTruthy()
+    expect(within(log()).getByText(/^Komputer menembak /)).toBeTruthy()
     expect(screen.getByText(/Tembakan 1/)).toBeTruthy()
   })
 

@@ -35,6 +35,9 @@
 }
 
 .stats {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   margin: 0;
   color: var(--color-text-secondary);
   font-family: var(--font-mono);
@@ -272,4 +275,16 @@ html[data-reduced-motion='true'] .scan::after {
   .fireSlot {
     order: -1;
   }
+}
+
+.statsDivider {
+  width: 1px;
+  height: 12px;
+  background: var(--color-line-strong);
+}
+
+/* Kolom kiri: lampu armada lalu mini dek. */
+.fleet {
+  display: grid;
+  gap: var(--space-4);
 }

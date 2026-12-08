@@ -3,20 +3,26 @@ import { useTranslation } from 'react-i18next'
 import { useController } from '../../app/controller'
 import { matchesShortcut } from '../../app/shortcuts'
 import { WIDE_SCREEN_QUERY, useMediaQuery } from '../../app/useMediaQuery'
-import { useGame, useStores } from '../../app/stores'
+import { useGame, useSettings, useStores } from '../../app/stores'
+import type { LogEvent } from '../../store/gameStore'
 import { Board } from '../../components/Board/Board'
 import { Button } from '../../components/Button/Button'
 import { cx } from '../../components/cx'
 import { Modal } from '../../components/Modal/Modal'
-import { TurnIndicator } from '../../components/TurnIndicator/TurnIndicator'
+import {
+  TurnIndicator,
+  type TurnStatus,
+} from '../../components/TurnIndicator/TurnIndicator'
 import { isShipSunk, shipCells, type Coord } from '../../engine'
 import { CoinTossOverlay } from './CoinTossOverlay'
 import { Announcer } from './Announcer'
+import { CoachCard } from './CoachCard'
 import { CommLog } from './CommLog'
 import { boardHitBy } from './boardHitBy'
 import { EffectsLayer } from './EffectsLayer'
-import { FireControl } from './FireControl'
+import { FireControl, type LastShot } from './FireControl'
 import { FleetStatus } from './FleetStatus'
+import { MiniDeck } from './MiniDeck'
 import { useActiveEffects } from './useActiveEffects'
 import { ViewSwitch } from './ViewSwitch'
 import { deckFleetStatus, radarFleetStatus } from './fleetLamps'
@@ -24,10 +30,26 @@ import styles from './BattleScreen.module.css'
 
 const BLINK_MS = 600
 
+/** The most recent shot you fired, if any. */
+function lastPlayerShot(log: readonly LogEvent[]): LastShot | null {
+  for (let i = log.length - 1; i >= 0; i--) {
+    const event = log[i]
+    if (event?.type === 'shot' && event.by === 'player') {
+      return {
+        coord: event.coord,
+        outcome: event.outcome,
+        ship: event.shipType,
+      }
+    }
+  }
+  return null
+}
+
 /** The command centre: one big screen, fleet lamps on the left, log and fire control on the right. */
 export function BattleScreen() {
   const { t } = useTranslation()
-  const { game } = useStores()
+  const { game, settings } = useStores()
+  const coachSeen = useSettings((s) => s.coachSeen)
   const { controller } = useController()
   const state = useGame((s) => s.game)
   const turnPhase = useGame((s) => s.turnPhase)
@@ -149,6 +171,17 @@ export function BattleScreen() {
         })[0] ?? null)
       : null
 
+  const status: TurnStatus =
+    state.turn === 'player'
+      ? turnPhase === 'idle'
+        ? 'idle'
+        : 'busy'
+      : turnPhase === 'aiThinking' || turnPhase === 'handoff'
+        ? 'thinking'
+        : 'firing'
+
+  const lastShot = lastPlayerShot(log)
+
   const dimmed =
     view === 'deck' || state.turn !== 'player' || turnPhase !== 'idle'
   const accuracy =
@@ -162,12 +195,12 @@ export function BattleScreen() {
     <main className={styles['screen']}>
       <header className={styles['header']}>
         <h1 className={styles['title']}>{t('battle.title')}</h1>
-        <TurnIndicator side={state.turn} />
+        <TurnIndicator side={state.turn} status={status} />
         <div className={styles['headerEnd']}>
           <p className={styles['stats']}>
-            {t('battle.stats.shots', { count: stats.shots })}
-            {'  '}
-            {t('battle.stats.accuracy', { value: accuracy })}
+            <span>{t('battle.stats.shots', { count: stats.shots })}</span>
+            <span aria-hidden="true" className={styles['statsDivider']} />
+            <span>{t('battle.stats.accuracy', { value: accuracy })}</span>
           </p>
           <Button variant="ghost" onClick={() => setConfirmExit(true)}>
             {t('battle.menu')}
@@ -216,12 +249,20 @@ export function BattleScreen() {
         </div>
 
         <div className={styles['side']}>
+          {!coachSeen && (
+            <CoachCard onDone={() => settings.getState().setCoachSeen(true)} />
+          )}
           <CommLog
             events={log}
             drawer={wide ? undefined : { defaultOpen: true }}
           />
           <div className={styles['fireSlot']}>
-            <FireControl target={target} dimmed={dimmed} onFire={onFire} />
+            <FireControl
+              target={target}
+              dimmed={dimmed}
+              onFire={onFire}
+              last={lastShot}
+            />
           </div>
         </div>
 
@@ -231,6 +272,9 @@ export function BattleScreen() {
             lamps={lamps}
             drawer={wide ? undefined : { defaultOpen: false }}
           />
+          {wide && view === 'radar' && (
+            <MiniDeck board={boards.player} active={active} />
+          )}
         </div>
       </div>
 

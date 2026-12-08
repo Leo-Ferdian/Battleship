@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useStores } from '../../app/stores'
+import { Button } from '../../components/Button/Button'
 import { FLEET } from '../../engine'
 import { Modal } from '../../components/Modal/Modal'
 import { ShipSprite } from '../../components/ShipSprite/ShipSprite'
@@ -57,6 +60,8 @@ export function HowToPlayModal({
   onClose: () => void
 }) {
   const { t } = useTranslation()
+  const { settings } = useStores()
+  const [replayed, setReplayed] = useState(false)
 
   return (
     <Modal open={open} onClose={onClose} title={t('howto.title')}>
@@ -95,6 +100,22 @@ export function HowToPlayModal({
           </li>
         ))}
       </ul>
+      <div className={styles['replay']}>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            settings.getState().setCoachSeen(false)
+            setReplayed(true)
+          }}
+        >
+          {t('howto.replayCoach')}
+        </Button>
+        {replayed && (
+          <p role="status" className={styles['replayDone']}>
+            {t('howto.replayDone')}
+          </p>
+        )}
+      </div>
     </Modal>
   )
 }

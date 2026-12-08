@@ -76,6 +76,7 @@ describe('settingsStore', () => {
     }
     expect(Object.keys(saved.state).sort()).toEqual([
       'autoSwitchToDeck',
+      'coachSeen',
       'haptics',
       'language',
       'reducedMotion',
@@ -131,6 +132,32 @@ describe('settingsStore', () => {
     expect(
       createSettingsStore(() => memoryStorage(bad)).getState(),
     ).toMatchObject({ sound: true, haptics: true })
+  })
+
+  it('turns a saved "auto switch" from the old default off, once', () => {
+    const old = JSON.stringify({
+      state: { autoSwitchToDeck: true, language: 'id' },
+      version: 0,
+    })
+    expect(
+      createSettingsStore(() => memoryStorage(old)).getState().autoSwitchToDeck,
+    ).toBe(false)
+    const current = JSON.stringify({
+      state: { autoSwitchToDeck: true },
+      version: 1,
+    })
+    expect(
+      createSettingsStore(() => memoryStorage(current)).getState()
+        .autoSwitchToDeck,
+    ).toBe(true)
+  })
+
+  it('remembers that the battle tips were seen', () => {
+    const storage = memoryStorage()
+    createSettingsStore(() => storage)
+      .getState()
+      .setCoachSeen(true)
+    expect(createSettingsStore(() => storage).getState().coachSeen).toBe(true)
   })
 
   it('ignores saved data that is not an object', () => {
