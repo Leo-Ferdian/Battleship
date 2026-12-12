@@ -17,4 +17,18 @@ describe('TurnIndicator', () => {
     )
     expect(screen.getByRole('status').textContent).toBe("Computer's turn")
   })
+
+  it('says what is happening inside the turn', () => {
+    const cases = [
+      ['player', 'idle', 'Giliran Anda'],
+      ['player', 'busy', 'Menembak…'],
+      ['ai', 'thinking', 'Komputer membidik…'],
+      ['ai', 'firing', 'Komputer menembak!'],
+    ] as const
+    for (const [side, status, text] of cases) {
+      const view = renderWithEnv(<TurnIndicator side={side} status={status} />)
+      expect(screen.getByRole('status').textContent).toBe(text)
+      view.unmount()
+    }
+  })
 })

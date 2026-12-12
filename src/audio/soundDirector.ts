@@ -1,4 +1,5 @@
 import type { AnimationDirector, Effect } from '../animation/director'
+import { AI_THINK_MAX_MS, AI_THINK_MIN_MS } from '../animation/timings'
 import type { SoundName } from './recipes'
 import type { SoundPlayer } from './player'
 
@@ -14,6 +15,11 @@ export function soundFor(effect: Effect): SoundName | null {
     case 'sink':
     case 'coin':
       return effect.kind
+    case 'wait':
+      // Only the computer's thinking pause gets a ping, not the short handoffs.
+      return effect.ms >= AI_THINK_MIN_MS && effect.ms <= AI_THINK_MAX_MS
+        ? 'ping'
+        : null
     default:
       return null
   }
@@ -27,13 +33,24 @@ export function createSoundDirector(
   inner: AnimationDirector,
   player: SoundPlayer,
 ): AnimationDirector {
+  // After a fast-forward only the results are heard, not the whole chain of cues at once.
+  let hurried = false
   return {
     play(effect) {
+      if (effect.kind === 'lock' || effect.kind === 'coin') hurried = false
       const name = soundFor(effect)
-      if (name !== null) player.play(name)
+      const result = name === 'hit' || name === 'miss' || name === 'sink'
+      if (name !== null && (!hurried || result)) player.play(name)
       return inner.play(effect)
     },
-    cancelAll: () => inner.cancelAll(),
+    cancelAll() {
+      hurried = false
+      inner.cancelAll()
+    },
     skip: () => inner.skip(),
+    fastForward() {
+      hurried = true
+      inner.fastForward()
+    },
   }
 }

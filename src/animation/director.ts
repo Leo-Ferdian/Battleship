@@ -20,6 +20,11 @@ export interface AnimationDirector {
   cancelAll(): void
   /** Finishes a skippable effect early (the coin toss). Does nothing if none is playing. */
   skip(): void
+  /**
+   * Finishes everything playing now, and every effect after it until the next turn begins
+   * (the next `lock` or `coin`). The result is the same; only the show is cut.
+   */
+  fastForward(): void
 }
 
 /** Thrown (as a rejection) when work is cancelled on purpose. It is not a bug. */
@@ -50,6 +55,9 @@ export function createInstantDirector(): AnimationDirector & {
     },
     skip() {
       // Nothing is ever pending, so there is nothing to skip.
+    },
+    fastForward() {
+      // Everything is already instant.
     },
   }
 }

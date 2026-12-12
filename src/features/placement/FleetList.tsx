@@ -1,3 +1,4 @@
+import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ShipSprite } from '../../components/ShipSprite/ShipSprite'
 import { cx } from '../../components/cx'
@@ -10,6 +11,8 @@ export interface FleetListProps {
   /** Briefly true after Start is pressed too early: the ships still missing blink. */
   flashMissing: boolean
   onSelect: (type: ShipType) => void
+  /** The pointer went down on a ship: it may turn into a drag. */
+  onPress?: (type: ShipType, event: PointerEvent) => void
 }
 
 /** The five ships, each a button. Status is written in words, not only shown by colour. */
@@ -18,6 +21,7 @@ export function FleetList({
   selected,
   flashMissing,
   onSelect,
+  onPress,
 }: FleetListProps) {
   const { t } = useTranslation()
 
@@ -40,6 +44,7 @@ export function FleetList({
               data-placed={placed}
               data-flash={flashMissing && !placed}
               onClick={() => onSelect(type)}
+              onPointerDown={(event) => onPress?.(type, event)}
             >
               <span className={styles['name']}>
                 {t('placement.shipLength', {

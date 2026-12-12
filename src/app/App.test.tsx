@@ -101,9 +101,9 @@ describe('App: modals', () => {
     const autoSwitch = screen.getByRole('checkbox', {
       name: /Beralih otomatis ke Dek/,
     })
-    expect(autoSwitch).toHaveProperty('checked', true)
+    expect(autoSwitch).toHaveProperty('checked', false)
     await userEvent.click(autoSwitch)
-    expect(settings.getState().autoSwitchToDeck).toBe(false)
+    expect(settings.getState().autoSwitchToDeck).toBe(true)
 
     await userEvent.click(screen.getByRole('radio', { name: 'Aktif' }))
     expect(settings.getState().reducedMotion).toBe('on')

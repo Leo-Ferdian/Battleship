@@ -56,6 +56,10 @@ export function createVisualDirector(
       inner.skip()
     },
 
+    fastForward() {
+      inner.fastForward()
+    },
+
     subscribe(listener) {
       listeners.add(listener)
       return () => void listeners.delete(listener)

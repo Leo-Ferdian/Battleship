@@ -3,6 +3,12 @@
  * approved prototype (prototype-ships-animations.html), where one cell is 34 units; here one
  * cell is CELL units, so the numbers below are the prototype's numbers scaled by K.
  */
+import {
+  SUNK_OPACITY,
+  SUNK_SHRINK,
+  SUNK_TILT_DEG,
+} from '../../../components/ShipSprite/sunkLook'
+
 export const CELL = 100
 const K = CELL / 34
 
@@ -103,20 +109,19 @@ export const BUBBLES: readonly Bubble[] = Array.from({ length: 7 }, (_, i) => ({
 }))
 
 /**
- * Sink: the ship turns red, tilts and shrinks while a ring pulses and bubbles rise. In the
- * last 12% it settles back, so it ends exactly like the dimmed sunk ship drawn by the board.
+ * Sink: the ship turns red, tilts and shrinks while a ring pulses and bubbles rise. It ends
+ * tipped over and dimmed, which is how the board keeps a sunk ship (see sunkLook.ts).
  */
-export function sinkFrame(t: number, finalOpacity: number) {
+export function sinkFrame(t: number) {
   const p1 = clamp01(t / 0.25)
   const p2 = clamp01((t - 0.25) / 0.6)
   const ez = p2 * p2 * (3 - 2 * p2)
-  const settle = clamp01((t - 0.88) / 0.12)
   const q = (t / 0.3) % 1
   return {
-    intact: 1 - p1 > 0 ? (1 - p1) * (1 - settle) : 0,
-    sunk: lerp(p1 * (1 - 0.7 * p2), finalOpacity, settle),
-    tilt: -8 * ez * (1 - settle),
-    scale: 1 - 0.14 * ez * (1 - settle),
+    intact: 1 - p1,
+    sunk: p1 * (1 - (1 - SUNK_OPACITY) * p2),
+    tilt: SUNK_TILT_DEG * ez,
+    scale: 1 - SUNK_SHRINK * ez,
     pulse: t < 0.6 ? { radius: 1.3 * CELL * q, opacity: 1 - q } : null,
     bubbles: BUBBLES.map((bubble) => {
       const u = clamp01((t - 0.2 - bubble.delay) / 0.6)

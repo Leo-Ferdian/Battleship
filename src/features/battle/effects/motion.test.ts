@@ -1,3 +1,8 @@
+import {
+  SUNK_OPACITY,
+  SUNK_SCALE,
+  SUNK_TILT_DEG,
+} from '../../../components/ShipSprite/sunkLook'
 import { describe, expect, it } from 'vitest'
 import {
   CELL,
@@ -53,19 +58,19 @@ describe('motion', () => {
     expect(missFrame(1).every((ring) => ring.opacity === 0)).toBe(true)
   })
 
-  it('turns the ship red and sinks it, ending on the dimmed sunk ship', () => {
-    const start = sinkFrame(0, 0.35)
+  it('turns the ship red and sinks it, ending tipped over and dimmed', () => {
+    const start = sinkFrame(0)
     expect(start.intact).toBe(1)
     expect(start.sunk).toBe(0)
-    const middle = sinkFrame(0.6, 0.35)
+    const middle = sinkFrame(0.6)
     expect(middle.tilt).toBeLessThan(0)
     expect(middle.scale).toBeLessThan(1)
-    expect(sinkFrame(0.7, 0.35).pulse).toBeNull()
-    const end = sinkFrame(1, 0.35)
+    expect(sinkFrame(0.7).pulse).toBeNull()
+    const end = sinkFrame(1)
     expect(end.intact).toBe(0)
-    expect(end.sunk).toBeCloseTo(0.35)
-    expect(end.tilt).toBeCloseTo(0)
-    expect(end.scale).toBeCloseTo(1)
+    expect(end.sunk).toBeCloseTo(SUNK_OPACITY)
+    expect(end.tilt).toBeCloseTo(SUNK_TILT_DEG)
+    expect(end.scale).toBeCloseTo(SUNK_SCALE)
     expect(end.bubbles).toHaveLength(7)
     expect(end.bubbles.every((bubble) => bubble.opacity === 0)).toBe(true)
   })

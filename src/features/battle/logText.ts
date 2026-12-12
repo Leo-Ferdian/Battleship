@@ -8,6 +8,8 @@ export type LogTone = 'normal' | 'player' | 'danger' | 'warning'
 export interface LogLine {
   text: string
   tone: LogTone
+  /** A small shape in front of a shot line, matching the board: dot, X or full square. */
+  mark?: 'miss' | 'hit' | 'sunk'
 }
 
 /** Sinkings and the end of the game interrupt a screen reader; everything else waits its turn. */
@@ -39,7 +41,7 @@ export function describeLogEvent(event: LogEvent, t: TFunction): LogLine {
           : event.outcome !== 'miss'
             ? 'danger'
             : 'normal'
-      return { text, tone }
+      return { text, tone, mark: event.outcome }
     }
     case 'notice':
       return {

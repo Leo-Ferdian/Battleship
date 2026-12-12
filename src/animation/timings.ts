@@ -2,6 +2,9 @@
 export const AI_THINK_MIN_MS = 600
 export const AI_THINK_MAX_MS = 1200
 
+/** After the last ship sinks, the verdict stays on the board this long. */
+export const VERDICT_MS = 3000
+
 /** Pause between one side's turn and the other's. */
 export const HANDOFF_MS = 400
 
@@ -14,7 +17,10 @@ export const MOTION_MS = {
   miss: 800,
   sink: 2300,
   banner: 1900,
+  /** The coin spinning. */
   coin: 1200,
+  /** The result stays on screen this long after the coin lands, then the game begins. */
+  coinHold: 2000,
   aiMin: AI_THINK_MIN_MS,
   aiMax: AI_THINK_MAX_MS,
 } as const
@@ -44,7 +50,7 @@ export const EFFECT_MS = {
   miss: MOTION_MS.miss,
   sink: MOTION_MS.sink,
   banner: MOTION_MS.banner,
-  coin: MOTION_MS.coin,
+  coin: MOTION_MS.coin + MOTION_MS.coinHold,
 } as const
 
 /** With reduced motion the effects are replaced by a short colour change under this length. */

@@ -66,3 +66,45 @@ html[data-reduced-motion='true'] *::after {
     transform: none;
   }
 }
+
+/*
+ * Scrollbar bertema: tipis, tanpa panah, trek seperti rel yang masuk ke dalam panel.
+ * Jempolnya memakai --color-line-strong (kontras dicek di contrast.test.ts) dan menyala
+ * hijau saat disorot. Chrome, Edge, dan Safari memakai ::-webkit-scrollbar; Firefox
+ * memakai properti standar.
+ */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-bg-base);
+  border-left: 1px solid var(--color-line);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-line-strong);
+  border: 2px solid var(--color-bg-base);
+  border-radius: 0;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: var(--color-accent);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--color-bg-base);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) var(--color-bg-base);
+  }
+}

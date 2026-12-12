@@ -18,7 +18,8 @@
   border-radius: var(--radius-md);
   font-family: var(--font-sans);
   text-align: left;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
 }
 
 .item:hover {
@@ -36,7 +37,7 @@
 }
 
 .sprite {
-  height: 20px;
+  height: 30px;
   width: auto;
   justify-self: start;
 }

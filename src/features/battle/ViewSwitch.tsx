@@ -7,7 +7,7 @@ import styles from './ViewSwitch.module.css'
 export interface ViewSwitchProps {
   view: ViewMode
   onChange: (view: ViewMode) => void
-  /** The computer shot while the radar was showing. Lights a lamp and says so in words. */
+  /** The computer shot while the radar was showing. Lights a red lamp in the corner of the Deck button. */
   alert: boolean
 }
 
@@ -53,9 +53,6 @@ export function ViewSwitch({ view, onChange, alert }: ViewSwitchProps) {
           </button>
         ))}
       </div>
-      <p className={styles['alert']} role="status">
-        {alert ? t('view.alert') : ''}
-      </p>
     </div>
   )
 }

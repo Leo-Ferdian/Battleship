@@ -8,6 +8,7 @@ export const SHORTCUTS = {
   fire: ['enter'],
   cancelTarget: ['escape'],
   rotate: ['r'],
+  skip: [' '],
 } as const
 
 export type ShortcutName = keyof typeof SHORTCUTS

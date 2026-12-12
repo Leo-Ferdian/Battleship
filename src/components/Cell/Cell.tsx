@@ -82,6 +82,7 @@ function Marker({ state, locked }: { state: CellState; locked: boolean }) {
             height="38"
             rx="2"
             fill="var(--color-danger)"
+            fillOpacity={0.6}
           />
           <path
             d="M12 12L28 28M28 12L12 28"

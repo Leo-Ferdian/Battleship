@@ -32,7 +32,15 @@
       "system": "Follow system",
       "on": "On",
       "off": "Off"
-    }
+    },
+    "turnSpeed": "Turn speed",
+    "speed": {
+      "normal": "Normal",
+      "fast": "Fast"
+    },
+    "turnSpeedHint": "Fast halves the animations and the computer’s pause.",
+    "volume": "Volume",
+    "ping": "Radar ping while the computer thinks"
   },
   "howto": {
     "title": "How to play",
@@ -50,7 +58,18 @@
       "hit": "X mark: the shot hit.",
       "sunk": "Solid square: part of a ship that has sunk."
     },
-    "fleetTitle": "Fleet"
+    "fleetTitle": "Fleet",
+    "replayCoach": "Show the battle tips again",
+    "replayDone": "The tips will show in the next battle.",
+    "keysTitle": "Keyboard shortcuts",
+    "keys": {
+      "fire": "Fire at the locked target",
+      "cancel": "Cancel the target",
+      "view": "Switch radar and deck",
+      "rotate": "Rotate the ship (placement)",
+      "skip": "Skip the animation",
+      "arrows": "Move between cells"
+    }
   },
   "ships": {
     "carrier": "Carrier",
@@ -61,7 +80,17 @@
   },
   "turn": {
     "player": "Your turn",
-    "ai": "Computer's turn"
+    "ai": "Computer's turn",
+    "status": {
+      "player": {
+        "idle": "Your turn",
+        "busy": "Firing…"
+      },
+      "ai": {
+        "thinking": "Computer is aiming…",
+        "firing": "Computer fires!"
+      }
+    }
   },
   "a11y": {
     "cell": {
@@ -77,8 +106,7 @@
   "view": {
     "radar": "Enemy radar",
     "deck": "Your deck",
-    "label": "Screen view",
-    "alert": "The computer fired while you were on the radar. Check Your deck."
+    "label": "Screen view"
   },
   "placement": {
     "title": "Fleet placement",
@@ -102,9 +130,9 @@
       "rotateWith": "Rotate ({{orientation}})"
     },
     "hints": {
-      "select": "Pick a ship in the list, then click a cell to place it.",
+      "select": "Drag a ship from the list onto the board, or pick it and click a cell.",
       "rotate": "Press R or right-click to rotate the ship.",
-      "move": "Click a ship that is already placed to lift it and move it.",
+      "move": "Drag a placed ship to move it, or click it to lift it.",
       "keyboard": "With the keyboard: arrow keys move the preview, Enter places the ship."
     },
     "message": {
@@ -156,14 +184,27 @@
     "target": "Target",
     "none": "—",
     "button": "Fire",
-    "hint": "Click a cell to lock a target. Click it again, press Enter, or press Fire to shoot. Esc cancels."
+    "hint": "Click again or press Enter to fire. Esc cancels.",
+    "lastTitle": "Your last shot",
+    "lastNone": "None yet",
+    "last": {
+      "miss": "{{coord}} · miss",
+      "hit": "{{coord}} · hit",
+      "sunk": "{{coord}} · {{ship}} sunk"
+    },
+    "skipHint": "Press Space or the button below to skip the animation.",
+    "skip": "Skip animation (Space)"
   },
   "coin": {
     "title": "Coin toss",
     "player": "You fire first.",
     "ai": "The computer fires first.",
     "hint": "Press Esc or Skip to start right away.",
-    "skip": "Skip"
+    "skip": "Skip",
+    "face": {
+      "player": "YOU",
+      "ai": "COMPUTER"
+    }
   },
   "exit": {
     "title": "Leave the game?",
@@ -179,20 +220,20 @@
     "targetLocked": "Target locked: {{coord}}",
     "shot": {
       "player": {
-        "miss": "You > {{coord}} missed",
-        "hit": "You > {{coord}} hit",
-        "sunk": "You > {{coord}} hit, enemy {{ship}} sunk"
+        "miss": "You fire at {{coord}}: miss",
+        "hit": "You fire at {{coord}}: hit!",
+        "sunk": "You fire at {{coord}}: enemy {{ship}} sunk!"
       },
       "ai": {
-        "miss": "Enemy > {{coord}} missed",
-        "hit": "Enemy > {{coord}} hit your ship",
-        "sunk": "Enemy > {{coord}} hit, your {{ship}} sunk"
+        "miss": "Computer fires at {{coord}}: miss",
+        "hit": "Computer fires at {{coord}}: your ship is hit!",
+        "sunk": "Computer fires at {{coord}}: your {{ship}} sunk!"
       }
     },
     "notice": {
       "selectTargetFirst": "Select a target first",
       "alreadyShot": "{{coord}} was already shot",
-      "attackedWhileRadar": "Warning: the computer fired. Check Your deck.",
+      "attackedWhileRadar": "The computer fired while you were watching the radar.",
       "placeAllShips": "Place all ships first"
     },
     "gameOver": {
@@ -218,5 +259,24 @@
   "banner": {
     "player": "Enemy {{ship}} sunk!",
     "ai": "Your {{ship}} sunk!"
+  },
+  "coach": {
+    "title": "Tips",
+    "step": "{{current}} of {{total}}",
+    "next": "Next",
+    "done": "Got it",
+    "skip": "Skip",
+    "steps": {
+      "one": "Click a cell on the radar to lock a target.",
+      "two": "Click the same cell again, press Enter, or press Fire to shoot.",
+      "three": "Enemy ships only show once sunk. A dot is a miss, an X is a hit.",
+      "four": "Check your ships on Your deck (V or Tab). The computer's shots also show on the mini deck."
+    }
+  },
+  "verdict": {
+    "report": "> STATUS REPORT…",
+    "subWin": "The whole enemy fleet is sunk",
+    "subLose": "Your whole fleet is sunk",
+    "skip": "SPACE · CONTINUE"
   }
 }

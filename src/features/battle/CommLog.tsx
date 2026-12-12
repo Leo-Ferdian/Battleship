@@ -42,7 +42,14 @@ export function CommLog({
             const line = describeLogEvent(event, t)
             return (
               <li key={index} className={styles['line']} data-tone={line.tone}>
-                {line.text}
+                {line.mark !== undefined && (
+                  <span
+                    aria-hidden="true"
+                    className={styles['mark']}
+                    data-mark={line.mark}
+                  />
+                )}
+                <span>{line.text}</span>
               </li>
             )
           })}

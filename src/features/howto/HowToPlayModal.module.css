@@ -61,3 +61,47 @@
 .fleet span {
   min-width: 9em;
 }
+
+.replay {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  justify-items: start;
+}
+
+.replayDone {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.keys {
+  margin: 0 0 var(--space-4);
+}
+
+.keyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-1);
+}
+
+.keyRow dt {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  min-width: 96px;
+}
+
+.keyRow dd {
+  margin: 0;
+}
+
+.keyRow kbd {
+  padding: 1px 7px;
+  border: var(--border-thin) solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-raised);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}

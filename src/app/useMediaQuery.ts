@@ -19,4 +19,7 @@ export function useMediaQuery(query: string, fallback = true): boolean {
 }
 
 /** Wide enough for the side panels to stay open (see the breakpoints in UX_FLOW). */
+/** Full desktop layout: three columns, with a small copy of the other board on the left. */
+export const DESKTOP_QUERY = '(min-width: 1100px)'
+
 export const WIDE_SCREEN_QUERY = '(min-width: 800px)'
