@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useController } from '../../app/controller'
 import { matchesShortcut } from '../../app/shortcuts'
@@ -28,6 +28,7 @@ import { FireControl, type LastShot } from './FireControl'
 import { FleetStatus } from './FleetStatus'
 import { MiniBoard } from './MiniBoard'
 import { useActiveEffects } from './useActiveEffects'
+import { Verdict } from './Verdict'
 import { ViewSwitch } from './ViewSwitch'
 import { deckFleetStatus, radarFleetStatus } from './fleetLamps'
 import styles from './BattleScreen.module.css'
@@ -50,11 +51,14 @@ function lastPlayerShot(log: readonly LogEvent[]): LastShot | null {
 }
 
 /** The command centre: one big screen, fleet lamps on the left, log and fire control on the right. */
+/** A tap this soon after a skip is ignored. */
+const SKIP_GUARD_MS = 500
+
 export function BattleScreen() {
   const { t } = useTranslation()
   const { game, settings } = useStores()
   const coachSeen = useSettings((s) => s.coachSeen)
-  const { controller } = useController()
+  const { controller, director, sound } = useController()
   const state = useGame((s) => s.game)
   const turnPhase = useGame((s) => s.turnPhase)
   const view = useGame((s) => s.viewMode)
@@ -66,6 +70,7 @@ export function BattleScreen() {
   const wide = useMediaQuery(WIDE_SCREEN_QUERY)
   const desktop = useMediaQuery(DESKTOP_QUERY)
   const [blink, setBlink] = useState(false)
+  const [aim, setAim] = useState<Coord | null>(null)
   const [confirmExit, setConfirmExit] = useState(false)
 
   const store = () => game.getState()
@@ -98,7 +103,16 @@ export function BattleScreen() {
     void controller.fire()
   }, [game, controller])
 
+  // Taps right after a skip are ignored, so a fast double-click can never skip the show
+  // and then also lock and fire in the same breath.
+  const skippedAt = useRef(0)
+  function skip() {
+    skippedAt.current = Date.now()
+    director.fastForward()
+  }
+
   function onCellActivate(coord: Coord) {
+    if (Date.now() - skippedAt.current < SKIP_GUARD_MS) return
     const s = store()
     const same =
       s.lockedTarget !== null &&
@@ -108,6 +122,7 @@ export function BattleScreen() {
       onFire()
       return
     }
+    sound.play('tick')
     s.lockTarget(coord)
   }
 
@@ -121,6 +136,19 @@ export function BattleScreen() {
         if (event.shiftKey || event.repeat) return
         if (event.key === 'Tab') event.preventDefault()
         s.setViewMode(s.viewMode === 'radar' ? 'deck' : 'radar')
+      } else if (matchesShortcut(event, 'skip')) {
+        const element = event.target
+        if (
+          element instanceof Element &&
+          element.closest('input, select, textarea, a') !== null
+        ) {
+          return
+        }
+        if (s.turnPhase === 'idle' || s.game.phase === 'coinToss') return
+        // Space would scroll the page, or press the focused button a second time.
+        event.preventDefault()
+        skippedAt.current = Date.now()
+        director.fastForward()
       } else if (matchesShortcut(event, 'cancelTarget')) {
         s.clearTarget()
       } else if (matchesShortcut(event, 'fire')) {
@@ -138,7 +166,7 @@ export function BattleScreen() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [game, onFire])
+  }, [game, onFire, director])
 
   const { boards } = state
   const enemySunk = useMemo(
@@ -181,11 +209,14 @@ export function BattleScreen() {
       ? turnPhase === 'idle'
         ? 'idle'
         : 'busy'
-      : turnPhase === 'aiThinking' || turnPhase === 'handoff'
-        ? 'thinking'
-        : 'firing'
+      : turnPhase === 'ending'
+        ? 'busy'
+        : turnPhase === 'aiThinking' || turnPhase === 'handoff'
+          ? 'thinking'
+          : 'firing'
 
   const lastShot = lastPlayerShot(log)
+  const busy = turnPhase !== 'idle' && phase !== 'coinToss'
 
   const dimmed =
     view === 'deck' || state.turn !== 'player' || turnPhase !== 'idle'
@@ -229,6 +260,8 @@ export function BattleScreen() {
                     ships={enemySunk}
                     shots={boards.ai.incoming}
                     lockedTarget={target}
+                    crosshair
+                    onCellHover={setAim}
                     onCellActivate={onCellActivate}
                     hiddenShips={hiddenShips}
                     overlay={<EffectsLayer board="ai" active={active} />}
@@ -245,6 +278,9 @@ export function BattleScreen() {
                 )}
               </div>
             </div>
+            {phase === 'gameOver' && turnPhase === 'ending' && (
+              <Verdict won={state.winner === 'player'} />
+            )}
             <ViewSwitch
               view={view}
               alert={deckAlert}
@@ -260,6 +296,9 @@ export function BattleScreen() {
               dimmed={dimmed}
               onFire={onFire}
               last={lastShot}
+              aim={aim}
+              busy={busy}
+              onSkip={skip}
             />
             {!coachSeen && (
               <CoachCard

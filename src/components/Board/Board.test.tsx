@@ -399,4 +399,25 @@ describe('Board preview and hover', () => {
     cellAt(container, 1, 1).blur()
     expect(container.querySelectorAll('button')).toHaveLength(100)
   })
+
+  it('with crosshair, lights the row and column under the pointer, and clears them on leave', async () => {
+    const { container } = renderWithEnv(
+      <Board
+        label="x"
+        ships={[]}
+        shots={[]}
+        crosshair
+        onCellActivate={() => undefined}
+      />,
+    )
+    expect(container.querySelector('[data-crosshair]')).toBeNull()
+    await userEvent.hover(cellAt(container, 3, 4))
+    expect(container.querySelector('[data-crosshair]')).not.toBeNull()
+    const lit = [...container.querySelectorAll('[data-aim="true"]')].map(
+      (el) => el.textContent,
+    )
+    expect(lit).toEqual(['E', '4'])
+    await userEvent.unhover(cellAt(container, 3, 4))
+    expect(container.querySelector('[data-crosshair]')).toBeNull()
+  })
 })

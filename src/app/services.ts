@@ -26,10 +26,13 @@ export function createServices(
         settings.getState().reducedMotion,
         systemPrefersReducedMotion(),
       ),
+    getSpeed: () => settings.getState().turnSpeed,
   })
   const sound = createSoundPlayer({
     soundOn: () => settings.getState().sound,
     hapticsOn: () => settings.getState().haptics,
+    volume: () => settings.getState().volume,
+    pingOn: () => settings.getState().ping,
   })
   const director = createVisualDirector(createSoundDirector(timed, sound))
   const controller = createTurnController({

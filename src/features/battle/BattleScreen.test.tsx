@@ -148,6 +148,29 @@ describe('BattleScreen: when the computer starts', () => {
   })
 })
 
+describe('BattleScreen: skipping', () => {
+  it('ignores a tap right after a skip, so a quick double-click cannot also lock a target', async () => {
+    const s = setup()
+    await ready()
+    s.env.game.setState({ turnPhase: 'aiThinking' })
+    fireEvent.keyDown(document.body, { key: ' ' })
+    await userEvent.click(s.cell(3, 3))
+    await userEvent.click(s.cell(3, 3))
+    expect(s.env.game.getState().lockedTarget).toBeNull()
+    expect(s.env.game.getState().stats.player.shots).toBe(0)
+  })
+
+  it('does not skip when the board is clicked during the computer’s turn', async () => {
+    const s = setup()
+    await ready()
+    s.env.game.setState({ turnPhase: 'aiThinking' })
+    await userEvent.click(s.cell(3, 3))
+    await userEvent.click(s.cell(3, 3))
+    // The board is only for aiming: no skip, no shot.
+    expect(s.env.game.getState().stats.player.shots).toBe(0)
+  })
+})
+
 describe('BattleScreen: views', () => {
   it('switches with the buttons and with V', async () => {
     const s = setup()

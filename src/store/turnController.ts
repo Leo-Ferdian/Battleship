@@ -19,6 +19,7 @@ import {
   AI_THINK_MAX_MS,
   AI_THINK_MIN_MS,
   HANDOFF_MS,
+  VERDICT_MS,
 } from '../animation/timings'
 import type { GameStoreApi, TurnPhase } from './gameStore'
 
@@ -83,6 +84,8 @@ export function createTurnController(deps: TurnControllerDeps): TurnController {
       await step({ kind: 'banner', ship: record.sunk.type, by: record.by })
     }
     if (next.phase === 'gameOver') {
+      setPhase('ending')
+      await step({ kind: 'wait', ms: VERDICT_MS })
       setPhase('idle')
       return true
     }

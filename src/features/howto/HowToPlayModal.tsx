@@ -7,6 +7,16 @@ import { Modal } from '../../components/Modal/Modal'
 import { ShipSprite } from '../../components/ShipSprite/ShipSprite'
 import styles from './HowToPlayModal.module.css'
 
+/** Each shortcut and the keys that do it. Key names are the same in every language. */
+const KEYS = [
+  ['fire', ['Enter']],
+  ['cancel', ['Esc']],
+  ['view', ['V', 'Tab']],
+  ['rotate', ['R']],
+  ['skip', ['Space']],
+  ['arrows', ['←', '↑', '→', '↓']],
+] as const
+
 const RULES = ['board', 'fleet', 'placement', 'turns', 'win'] as const
 
 /** The three board markers, drawn the same way they look on the board. */
@@ -100,6 +110,19 @@ export function HowToPlayModal({
           </li>
         ))}
       </ul>
+      <h3 className={styles['subtitle']}>{t('howto.keysTitle')}</h3>
+      <dl className={styles['keys']}>
+        {KEYS.map(([action, keys]) => (
+          <div key={action} className={styles['keyRow']}>
+            <dt>
+              {keys.map((key) => (
+                <kbd key={key}>{key}</kbd>
+              ))}
+            </dt>
+            <dd>{t(`howto.keys.${action}`)}</dd>
+          </div>
+        ))}
+      </dl>
       <div className={styles['replay']}>
         <Button
           variant="ghost"

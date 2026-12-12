@@ -3,7 +3,21 @@
  * into Web Audio nodes. Nothing is loaded from a file, so there is nothing to download.
  */
 export type SoundName =
-  'lock' | 'launch' | 'hit' | 'miss' | 'sink' | 'win' | 'lose' | 'coin'
+  | 'lock'
+  | 'launch'
+  | 'hit'
+  | 'miss'
+  | 'sink'
+  | 'win'
+  | 'lose'
+  | 'coin'
+  | 'ping'
+  | 'tick'
+  | 'place'
+  | 'key'
+  | 'beep'
+  | 'granted'
+  | 'denied'
 
 export type Part =
   | {
@@ -201,12 +215,133 @@ export const RECIPES: Readonly<Record<SoundName, readonly Part[]>> = {
       gain: 0.35,
     },
   ],
+  // A soft radar ping, twice, the second fainter like an echo.
+  ping: [
+    {
+      kind: 'tone',
+      wave: 'sine',
+      from: 1320,
+      to: 990,
+      at: 0,
+      length: 0.45,
+      gain: 0.16,
+    },
+    {
+      kind: 'tone',
+      wave: 'sine',
+      from: 1320,
+      to: 990,
+      at: 0.28,
+      length: 0.4,
+      gain: 0.06,
+    },
+  ],
+  // The terminal verdict: a key being struck, a line appearing, then the answer.
+  key: [
+    { kind: 'noise', from: 3500, to: 1800, at: 0, length: 0.03, gain: 0.3 },
+    {
+      kind: 'tone',
+      wave: 'square',
+      from: 1100,
+      to: 900,
+      at: 0,
+      length: 0.02,
+      gain: 0.07,
+    },
+  ],
+  beep: [
+    {
+      kind: 'tone',
+      wave: 'sine',
+      from: 1000,
+      to: 1000,
+      at: 0,
+      length: 0.09,
+      gain: 0.22,
+    },
+  ],
+  // Access granted: two rising chirps.
+  granted: [
+    {
+      kind: 'tone',
+      wave: 'square',
+      from: 880,
+      to: 880,
+      at: 0,
+      length: 0.09,
+      gain: 0.1,
+    },
+    {
+      kind: 'tone',
+      wave: 'square',
+      from: 1320,
+      to: 1320,
+      at: 0.12,
+      length: 0.16,
+      gain: 0.1,
+    },
+  ],
+  // Access denied: one low buzz.
+  denied: [
+    {
+      kind: 'tone',
+      wave: 'sawtooth',
+      from: 200,
+      to: 150,
+      at: 0,
+      length: 0.4,
+      gain: 0.16,
+    },
+    {
+      kind: 'tone',
+      wave: 'sine',
+      from: 100,
+      to: 80,
+      at: 0,
+      length: 0.4,
+      gain: 0.3,
+    },
+  ],
+  // A tiny dry click for choosing a cell or pressing a control.
+  tick: [
+    {
+      kind: 'tone',
+      wave: 'triangle',
+      from: 1500,
+      to: 900,
+      at: 0,
+      length: 0.045,
+      gain: 0.3,
+    },
+  ],
+  // A ship dropping onto the board: a short low thud and a click.
+  place: [
+    {
+      kind: 'tone',
+      wave: 'sine',
+      from: 220,
+      to: 110,
+      at: 0,
+      length: 0.14,
+      gain: 0.55,
+    },
+    {
+      kind: 'tone',
+      wave: 'triangle',
+      from: 1500,
+      to: 900,
+      at: 0.02,
+      length: 0.04,
+      gain: 0.25,
+    },
+  ],
 }
 
 /** Vibration patterns in milliseconds (vibrate, pause, vibrate...). */
 export const HAPTICS: Readonly<Partial<Record<SoundName, readonly number[]>>> =
   {
     lock: [12],
+    place: [18],
     hit: [70],
     sink: [90, 50, 160],
     win: [40, 60, 40, 60, 120],

@@ -37,6 +37,8 @@ export type TurnPhase =
   | 'sinking'
   | 'handoff'
   | 'aiThinking'
+  /** The last ship has sunk: a short pause on the verdict before the result screen. */
+  | 'ending'
 
 export type ViewMode = 'radar' | 'deck'
 

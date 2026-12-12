@@ -1,5 +1,7 @@
 import { AbortError, type AnimationDirector, type Effect } from './director'
+import { SPEED_FACTOR } from './speed'
 import { MOTION_MS } from './timings'
+import type { TurnSpeed } from '../store/settingsStore'
 
 /** How long each kind of effect lasts. `wait` carries its own length. */
 export type EffectDurations = Readonly<
@@ -10,6 +12,8 @@ export interface TimedDirectorOptions {
   durations: EffectDurations
   /** Asked at the start of every effect, so a settings change applies straight away. */
   isReducedMotion: () => boolean
+  /** Also read at the start of every effect. Defaults to normal. */
+  getSpeed?: () => TurnSpeed
 }
 
 /** Effects last this fraction as long when motion is reduced. Waits keep their length. */
@@ -45,16 +49,24 @@ interface Pending {
 export function createTimedDirector({
   durations,
   isReducedMotion,
+  getSpeed = () => 'normal',
 }: TimedDirectorOptions): AnimationDirector {
   const pending = new Set<Pending>()
+  // After a fast-forward, effects finish at once until the next turn starts.
+  let hurry = false
 
   return {
     play(effect) {
+      if (effect.kind === 'lock' || effect.kind === 'coin') hurry = false
+      if (hurry && effect.kind !== 'coin') return Promise.resolve()
       const base = effect.kind === 'wait' ? effect.ms : durations[effect.kind]
-      const ms =
+      const timed =
         effect.kind !== 'wait' && isReducedMotion()
           ? reducedLength(effect.kind, base)
           : base
+      // The coin keeps its length: the result has to be readable.
+      const ms =
+        effect.kind === 'coin' ? timed : timed * SPEED_FACTOR[getSpeed()]
       return new Promise<void>((resolve, reject) => {
         const entry: Pending = {
           timer: setTimeout(() => {
@@ -70,6 +82,7 @@ export function createTimedDirector({
     },
 
     cancelAll() {
+      hurry = false
       for (const entry of pending) {
         clearTimeout(entry.timer)
         entry.reject(new AbortError())
@@ -84,6 +97,15 @@ export function createTimedDirector({
         pending.delete(entry)
         entry.resolve()
       }
+    },
+
+    fastForward() {
+      hurry = true
+      for (const entry of pending) {
+        clearTimeout(entry.timer)
+        entry.resolve()
+      }
+      pending.clear()
     },
   }
 }

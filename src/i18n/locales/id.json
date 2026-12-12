@@ -32,7 +32,15 @@
       "system": "Ikuti sistem",
       "on": "Aktif",
       "off": "Mati"
-    }
+    },
+    "turnSpeed": "Kecepatan giliran",
+    "speed": {
+      "normal": "Normal",
+      "fast": "Cepat"
+    },
+    "turnSpeedHint": "Cepat memangkas animasi dan jeda komputer hingga separuh.",
+    "volume": "Volume",
+    "ping": "Denting radar saat komputer berpikir"
   },
   "howto": {
     "title": "Cara bermain",
@@ -52,7 +60,16 @@
     },
     "fleetTitle": "Armada",
     "replayCoach": "Tampilkan petunjuk di pertempuran lagi",
-    "replayDone": "Petunjuk akan muncul di pertempuran berikutnya."
+    "replayDone": "Petunjuk akan muncul di pertempuran berikutnya.",
+    "keysTitle": "Pintasan keyboard",
+    "keys": {
+      "fire": "Tembak target yang terkunci",
+      "cancel": "Batalkan target",
+      "view": "Ganti radar dan dek",
+      "rotate": "Putar kapal (penempatan)",
+      "skip": "Lewati animasi",
+      "arrows": "Pindah sel di papan"
+    }
   },
   "ships": {
     "carrier": "Kapal Induk",
@@ -113,9 +130,9 @@
       "rotateWith": "Rotasi ({{orientation}})"
     },
     "hints": {
-      "select": "Pilih kapal di daftar, lalu klik sel untuk menaruhnya.",
+      "select": "Seret kapal dari daftar ke papan, atau pilih lalu klik sel.",
       "rotate": "Tekan R atau klik kanan untuk memutar kapal.",
-      "move": "Klik kapal yang sudah terpasang untuk mengangkat dan memindahkannya.",
+      "move": "Seret kapal yang sudah terpasang untuk memindahkannya, atau klik untuk mengangkatnya.",
       "keyboard": "Dengan keyboard: tombol panah menggeser pratinjau, Enter menaruh kapal."
     },
     "message": {
@@ -174,7 +191,9 @@
       "miss": "{{coord}} · meleset",
       "hit": "{{coord}} · kena",
       "sunk": "{{coord}} · {{ship}} tenggelam"
-    }
+    },
+    "skipHint": "Tekan Spasi atau tombol di bawah untuk melewati animasi.",
+    "skip": "Lewati animasi (Spasi)"
   },
   "coin": {
     "title": "Undian giliran",
@@ -253,5 +272,11 @@
       "three": "Kapal musuh baru terlihat setelah tenggelam. Titik berarti meleset, X berarti kena.",
       "four": "Lihat kapal Anda di Dek Anda (tombol V atau Tab). Tembakan komputer juga muncul di mini dek."
     }
+  },
+  "verdict": {
+    "report": "> STATUS LAPORAN…",
+    "subWin": "Seluruh armada lawan tenggelam",
+    "subLose": "Seluruh armada Anda tenggelam",
+    "skip": "SPASI · LANJUT"
   }
 }

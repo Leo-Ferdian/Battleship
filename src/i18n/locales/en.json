@@ -32,7 +32,15 @@
       "system": "Follow system",
       "on": "On",
       "off": "Off"
-    }
+    },
+    "turnSpeed": "Turn speed",
+    "speed": {
+      "normal": "Normal",
+      "fast": "Fast"
+    },
+    "turnSpeedHint": "Fast halves the animations and the computer’s pause.",
+    "volume": "Volume",
+    "ping": "Radar ping while the computer thinks"
   },
   "howto": {
     "title": "How to play",
@@ -52,7 +60,16 @@
     },
     "fleetTitle": "Fleet",
     "replayCoach": "Show the battle tips again",
-    "replayDone": "The tips will show in the next battle."
+    "replayDone": "The tips will show in the next battle.",
+    "keysTitle": "Keyboard shortcuts",
+    "keys": {
+      "fire": "Fire at the locked target",
+      "cancel": "Cancel the target",
+      "view": "Switch radar and deck",
+      "rotate": "Rotate the ship (placement)",
+      "skip": "Skip the animation",
+      "arrows": "Move between cells"
+    }
   },
   "ships": {
     "carrier": "Carrier",
@@ -113,9 +130,9 @@
       "rotateWith": "Rotate ({{orientation}})"
     },
     "hints": {
-      "select": "Pick a ship in the list, then click a cell to place it.",
+      "select": "Drag a ship from the list onto the board, or pick it and click a cell.",
       "rotate": "Press R or right-click to rotate the ship.",
-      "move": "Click a ship that is already placed to lift it and move it.",
+      "move": "Drag a placed ship to move it, or click it to lift it.",
       "keyboard": "With the keyboard: arrow keys move the preview, Enter places the ship."
     },
     "message": {
@@ -174,7 +191,9 @@
       "miss": "{{coord}} · miss",
       "hit": "{{coord}} · hit",
       "sunk": "{{coord}} · {{ship}} sunk"
-    }
+    },
+    "skipHint": "Press Space or the button below to skip the animation.",
+    "skip": "Skip animation (Space)"
   },
   "coin": {
     "title": "Coin toss",
@@ -253,5 +272,11 @@
       "three": "Enemy ships only show once sunk. A dot is a miss, an X is a hit.",
       "four": "Check your ships on Your deck (V or Tab). The computer's shots also show on the mini deck."
     }
+  },
+  "verdict": {
+    "report": "> STATUS REPORT…",
+    "subWin": "The whole enemy fleet is sunk",
+    "subLose": "Your whole fleet is sunk",
+    "skip": "SPACE · CONTINUE"
   }
 }

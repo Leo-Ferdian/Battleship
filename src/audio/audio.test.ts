@@ -37,6 +37,8 @@ describe('soundFor', () => {
       [{ kind: 'coin', first: 'player' }, 'coin'],
       [{ kind: 'banner', ship: 'carrier', by: 'ai' }, null],
       [{ kind: 'wait', ms: 5 }, null],
+      [{ kind: 'wait', ms: 900 }, 'ping'],
+      [{ kind: 'wait', ms: 1800 }, null],
     ]
     for (const [effect, name] of cases) expect(soundFor(effect)).toBe(name)
   })

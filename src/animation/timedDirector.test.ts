@@ -138,4 +138,51 @@ describe('createTimedDirector', () => {
       director.cancelAll()
     }).not.toThrow()
   })
+
+  describe('speed and fast-forward', () => {
+    function withSpeed(speed: 'normal' | 'fast') {
+      return createTimedDirector({
+        durations: EFFECT_MS,
+        isReducedMotion: () => false,
+        getSpeed: () => speed,
+      })
+    }
+
+    it('fast halves effects and waits, but not the coin toss', async () => {
+      const director = withSpeed('fast')
+      const wait = vi.fn()
+      void director.play({ kind: 'wait', ms: 1000 }).then(wait)
+      await vi.advanceTimersByTimeAsync(499)
+      expect(wait).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      expect(wait).toHaveBeenCalledOnce()
+
+      const coin = vi.fn()
+      void director.play({ kind: 'coin', first: 'player' }).then(coin)
+      await vi.advanceTimersByTimeAsync(EFFECT_MS.coin - 1)
+      expect(coin).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      expect(coin).toHaveBeenCalledOnce()
+    })
+
+    it('fastForward ends what is playing and everything after it until the next turn', async () => {
+      const director = withSpeed('normal')
+      const at = { row: 0, col: 0 }
+      const first = director.play({ kind: 'missile', coord: at, by: 'player' })
+      director.fastForward()
+      expect(await settled(first)).toBe('resolved')
+      // Later effects of the same turn finish at once, with no timers left behind.
+      expect(
+        await settled(director.play({ kind: 'hit', coord: at, by: 'player' })),
+      ).toBe('resolved')
+      expect(vi.getTimerCount()).toBe(0)
+      // A new turn starts at its lock, and plays normally again.
+      const lock = vi.fn()
+      void director.play({ kind: 'lock', coord: at, by: 'player' }).then(lock)
+      await vi.advanceTimersByTimeAsync(EFFECT_MS.lock - 1)
+      expect(lock).not.toHaveBeenCalled()
+      await vi.advanceTimersByTimeAsync(1)
+      expect(lock).toHaveBeenCalledOnce()
+    })
+  })
 })

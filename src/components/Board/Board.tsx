@@ -49,6 +49,8 @@ export interface BoardProps {
    * have left the board. Used by placement to move the preview.
    */
   onCellHover?: (coord: Coord | null) => void
+  /** Highlight the row and column under the pointer or focus, and their labels. */
+  crosshair?: boolean
   /** A ship to draw as a placement preview: green if it can go there, red if not. */
   preview?: { ship: PlacedShip; valid: boolean } | null
   /** Decoration drawn over the whole board that never catches clicks (battle effects). */
@@ -91,6 +93,7 @@ export function Board({
   lockedTarget = null,
   onCellActivate,
   onCellHover,
+  crosshair = false,
   preview = null,
   overlay = null,
   hiddenShips = [],
@@ -101,6 +104,7 @@ export function Board({
   const { t } = useTranslation()
   const gridRef = useRef<HTMLDivElement>(null)
   const [focused, setFocused] = useState<Coord>({ row: 0, col: 0 })
+  const [aim, setAim] = useState<Coord | null>(null)
 
   const model = useMemo(() => {
     const shotAt = new Map(shots.map((shot) => [coordKey(shot.coord), shot]))
@@ -128,9 +132,10 @@ export function Board({
           ? current
           : coord,
       )
+      if (crosshair) setAim(coord)
       onCellHover?.(coord)
     },
-    [onCellHover],
+    [onCellHover, crosshair],
   )
 
   const onActivate = useCallback(
@@ -161,15 +166,20 @@ export function Board({
     if (!(event.target instanceof Element)) return
     const button = event.target.closest<HTMLElement>('button[data-row]')
     if (button === null) return
-    onCellHover?.({
+    const coord = {
       row: Number(button.dataset['row']),
       col: Number(button.dataset['col']),
-    })
+    }
+    if (crosshair) setAim(coord)
+    onCellHover?.(coord)
   }
 
   function onBlur(event: FocusEvent<HTMLDivElement>) {
     // Focus moving between cells is not leaving the board.
-    if (!event.currentTarget.contains(event.relatedTarget)) onCellHover?.(null)
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setAim(null)
+      onCellHover?.(null)
+    }
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
@@ -199,12 +209,16 @@ export function Board({
         className={cx(styles['labels'], styles['columns'])}
       >
         {Array.from({ length: size }, (_, col) => (
-          <span key={col}>{COLUMN_LETTERS.charAt(col)}</span>
+          <span key={col} data-aim={aim?.col === col ? 'true' : undefined}>
+            {COLUMN_LETTERS.charAt(col)}
+          </span>
         ))}
       </div>
       <div aria-hidden="true" className={cx(styles['labels'], styles['rows'])}>
         {Array.from({ length: size }, (_, row) => (
-          <span key={row}>{row + 1}</span>
+          <span key={row} data-aim={aim?.row === row ? 'true' : undefined}>
+            {row + 1}
+          </span>
         ))}
       </div>
 
@@ -220,6 +234,22 @@ export function Board({
               <line x1={0} y1={i * CELL_UNITS} x2={span} y2={i * CELL_UNITS} />
             </g>
           ))}
+          {aim !== null && (
+            <g fill="var(--color-accent)" opacity={0.09} data-crosshair="true">
+              <rect
+                x={0}
+                y={aim.row * CELL_UNITS}
+                width={span}
+                height={CELL_UNITS}
+              />
+              <rect
+                x={aim.col * CELL_UNITS}
+                y={0}
+                width={CELL_UNITS}
+                height={span}
+              />
+            </g>
+          )}
           {model.wholeShips
             .filter((ship) => !hiddenShips.includes(ship.type))
             .map((ship) => (
@@ -261,7 +291,10 @@ export function Board({
           className={cx(styles['layer'], styles['grid'])}
           onKeyDown={onKeyDown}
           onMouseOver={onPointerOver}
-          onMouseLeave={() => onCellHover?.(null)}
+          onMouseLeave={() => {
+            setAim(null)
+            onCellHover?.(null)
+          }}
           onBlur={onBlur}
         >
           {allCoords(size).map((coord) => {

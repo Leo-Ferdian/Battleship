@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { ConsolePanel } from '../../components/ConsolePanel/ConsolePanel'
+import { ShipSprite } from '../../components/ShipSprite/ShipSprite'
 import { FLEET } from '../../engine'
 import { shipsAfloat, type FleetLamp } from './fleetLamps'
 import styles from './FleetStatus.module.css'
@@ -59,7 +60,15 @@ export function FleetStatus({ side, lamps, drawer }: FleetStatusProps) {
                 />
               ))}
             </span>
-            <span className={styles['status']}>{statusText(lamp)}</span>
+            <span className={styles['status']}>
+              <ShipSprite
+                type={lamp.type}
+                decorative
+                state={lamp.state === 'sunk' ? 'sunk' : 'intact'}
+                className={styles['sprite']}
+              />
+              {statusText(lamp)}
+            </span>
           </li>
         ))}
       </ul>

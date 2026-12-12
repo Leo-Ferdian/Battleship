@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SPEED_FACTOR } from '../../animation/speed'
 import { EFFECT_MS, REDUCED_FLASH_MS } from '../../animation/timings'
+import { useSettings } from '../../app/stores'
 import { useReducedMotion } from '../../animation/useReducedMotion'
 import type { ActiveEffect, BoardEffect } from '../../animation/visualDirector'
 import { ShipGlyph } from '../../components/ShipSprite/ShipGlyph'
@@ -20,6 +22,20 @@ import {
 } from './effects/motion'
 import { useProgress } from './effects/useProgress'
 
+/** The effect lengths at the chosen turn speed, matching what the director waits for. */
+function useEffectMs(): Record<keyof typeof EFFECT_MS, number> {
+  const factor = SPEED_FACTOR[useSettings((s) => s.turnSpeed)]
+  return {
+    ...EFFECT_MS,
+    lock: EFFECT_MS.lock * factor,
+    missile: EFFECT_MS.missile * factor,
+    hit: EFFECT_MS.hit * factor,
+    miss: EFFECT_MS.miss * factor,
+    sink: EFFECT_MS.sink * factor,
+    banner: EFFECT_MS.banner * factor,
+  }
+}
+
 const SPAN = BOARD_SIZE * CELL
 const SHIP_SCALE = CELL / 40
 
@@ -27,7 +43,7 @@ type Shot = Extract<BoardEffect, { coord: Coord }>
 type Sink = Extract<BoardEffect, { kind: 'sink' }>
 
 function Lock({ effect }: { effect: Shot }) {
-  const p = useProgress(EFFECT_MS.lock)
+  const p = useProgress(useEffectMs().lock)
   const { radius, arm, opacity } = lockFrame(p)
   const { x, y } = cellCenter(effect.coord)
   return (
@@ -45,7 +61,7 @@ function Lock({ effect }: { effect: Shot }) {
 }
 
 function Missile({ effect, from }: { effect: Shot; from: Point }) {
-  const p = useProgress(EFFECT_MS.missile)
+  const p = useProgress(useEffectMs().missile)
   const frame = missileFrame(p, from, cellCenter(effect.coord))
   const { x, y } = frame.position
   return (
@@ -69,7 +85,7 @@ function Missile({ effect, from }: { effect: Shot; from: Point }) {
 }
 
 function Hit({ effect }: { effect: Shot }) {
-  const p = useProgress(EFFECT_MS.hit)
+  const p = useProgress(useEffectMs().hit)
   const frame = hitFrame(p)
   const { x, y } = cellCenter(effect.coord)
   return (
@@ -104,7 +120,7 @@ function Hit({ effect }: { effect: Shot }) {
 }
 
 function Miss({ effect }: { effect: Shot }) {
-  const p = useProgress(EFFECT_MS.miss)
+  const p = useProgress(useEffectMs().miss)
   const { x, y } = cellCenter(effect.coord)
   return (
     <g transform={`translate(${x} ${y})`} data-effect="miss">
@@ -124,7 +140,7 @@ function Miss({ effect }: { effect: Shot }) {
 
 /** The ship itself, turning red and sinking, with a pulse ring and rising bubbles. */
 function Sink({ effect }: { effect: Sink }) {
-  const p = useProgress(EFFECT_MS.sink)
+  const p = useProgress(useEffectMs().sink)
   const { type, cells } = effect.ship
   const rows = cells.map((cell) => cell.row)
   const cols = cells.map((cell) => cell.col)
@@ -221,6 +237,10 @@ export function EffectsLayer({
 }: EffectsLayerProps) {
   const { t } = useTranslation()
   const reduced = useReducedMotion()
+  const effectMs = useEffectMs()
+  const bannerStyle = {
+    '--dur-banner': `${effectMs.banner * (reduced ? 0.6 : 1)}ms`,
+  } as CSSProperties
   const flashTime = { '--flash-ms': `${REDUCED_FLASH_MS}ms` } as CSSProperties
   const mine = active.filter(({ effect }) => boardHitBy(effect.by) === board)
 
@@ -254,6 +274,7 @@ export function EffectsLayer({
             <div
               key={id}
               className={styles['banner']}
+              style={bannerStyle}
               data-effect="banner"
               data-side={effect.by}
             >

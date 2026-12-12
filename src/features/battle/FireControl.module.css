@@ -16,6 +16,10 @@
   letter-spacing: 0.08em;
 }
 
+.value[data-aim='true'] {
+  color: var(--color-text-secondary);
+}
+
 .fire {
   width: 100%;
 }

@@ -79,8 +79,11 @@ describe('settingsStore', () => {
       'coachSeen',
       'haptics',
       'language',
+      'ping',
       'reducedMotion',
       'sound',
+      'turnSpeed',
+      'volume',
     ])
   })
 

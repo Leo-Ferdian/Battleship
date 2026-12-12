@@ -85,6 +85,9 @@ function manualDirector(honourCancel: boolean) {
     skip() {
       // Not needed by these tests.
     },
+    fastForward() {
+      // Not needed by these tests.
+    },
     releaseAll() {
       for (const item of pending.splice(0)) item.resolve()
     },
@@ -405,5 +408,25 @@ describe('turnController: a whole game', () => {
       expect(log.at(-1)).toEqual({ type: 'gameOver', winner: game.winner })
       expect(store.getState().turnPhase).toBe('idle')
     }
+  })
+
+  it('holds on an ending phase after the last ship sinks, then goes idle', async () => {
+    const { store, controller, rng } = setup(3)
+    await controller.startPlay()
+    const seen: string[] = []
+    store.subscribe((state, previous) => {
+      if (state.turnPhase !== previous.turnPhase) seen.push(state.turnPhase)
+    })
+    const queue = shuffle(rng, allCoords())
+    let guard = 0
+    while (store.getState().game.phase === 'playing' && guard++ < 300) {
+      const next = queue.pop()!
+      if (shotAt(store.getState().game.boards.ai, next) !== undefined) continue
+      store.getState().lockTarget(next)
+      await controller.fire()
+    }
+    expect(seen).toContain('ending')
+    expect(seen.at(-1)).toBe('idle')
+    expect(seen.lastIndexOf('ending')).toBe(seen.length - 2)
   })
 })

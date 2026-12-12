@@ -21,6 +21,20 @@
 
 .status {
   grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Siluet kapal: panjangnya mengikuti jumlah sel. Kapal tenggelam memudar. */
+.sprite {
+  flex: none;
+  height: 13px;
+  width: auto;
+}
+
+.item[data-state='sunk'] .sprite {
+  opacity: 0.45;
 }
 
 .lamps {

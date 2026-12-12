@@ -1,0 +1,136 @@
+/* Seluruh layar meredup; laporan terminal di tengah. Menang hijau, kalah merah. */
+.verdict {
+  --tone: var(--color-accent);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(7, 20, 17, 0.6) 0,
+    rgba(4, 10, 8, 0.94) 100%
+  );
+  color: var(--tone);
+  pointer-events: none;
+  animation: dim 400ms var(--ease-out) both;
+}
+
+.verdict[data-result='lose'] {
+  --tone: var(--color-danger);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(40, 8, 6, 0.6) 0,
+    rgba(10, 3, 3, 0.95) 100%
+  );
+}
+
+.scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.22) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+.copy {
+  position: relative;
+  text-align: center;
+  font-family: var(--font-mono);
+}
+
+.report {
+  margin: 0 0 14px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  opacity: 0;
+}
+
+.title {
+  position: relative;
+  display: inline-block;
+  min-height: 1.2em;
+  margin: 0;
+  font-size: clamp(34px, 7vw, 84px);
+  font-weight: 700;
+  text-shadow: 0 0 24px color-mix(in srgb, var(--tone) 55%, transparent);
+  white-space: nowrap;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 0.1em;
+  vertical-align: -0.1em;
+  background: var(--tone);
+  animation: blink 600ms steps(1) infinite;
+}
+
+.caret[data-done='true'] {
+  animation-duration: 1000ms;
+}
+
+.answer {
+  margin: 18px 0 0;
+  color: var(--color-text-primary);
+  font-size: clamp(11px, 1.4vw, 16px);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  opacity: 0;
+}
+
+.skip {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  opacity: 0;
+}
+
+.report[data-on='true'],
+.answer[data-on='true'],
+.skip[data-on='true'] {
+  opacity: 1;
+  transition: opacity 300ms var(--ease-out);
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+html[data-reduced-motion='true'] .verdict {
+  animation-duration: 1ms;
+}
+
+html[data-reduced-motion='true'] .caret {
+  animation: none;
+}
+
+.ghost {
+  visibility: hidden;
+}
+
+.typed {
+  position: absolute;
+  left: 0;
+  top: 0;
+}

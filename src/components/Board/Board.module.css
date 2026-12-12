@@ -74,3 +74,13 @@
     transform: none;
   }
 }
+
+/* Etiket baris/kolom yang sedang dibidik menyala, seperti di radar sungguhan. */
+.labels span {
+  transition: color var(--dur-fast, 120ms) linear;
+}
+
+.labels span[data-aim='true'] {
+  color: var(--color-accent);
+  text-shadow: 0 0 6px var(--color-accent);
+}

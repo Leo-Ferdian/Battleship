@@ -8,6 +8,10 @@ export interface PlayerOptions {
   /** Read at every play, so the setting applies straight away. */
   soundOn: () => boolean
   hapticsOn: () => boolean
+  /** 0 to 1, read at every play. Defaults to full. */
+  volume?: () => number
+  /** The radar ping can be switched off alone. Defaults to on. */
+  pingOn?: () => boolean
   /** Returns the browser's AudioContext class, or undefined where there is none. */
   audioContext?: () => typeof AudioContext | undefined
   vibrate?: (pattern: number[]) => void
@@ -36,6 +40,8 @@ export function createSoundPlayer(options: PlayerOptions): SoundPlayer {
   const {
     soundOn,
     hapticsOn,
+    volume = () => 1,
+    pingOn = () => true,
     audioContext = () =>
       typeof window === 'undefined' ? undefined : window.AudioContext,
     vibrate = (pattern) => {
@@ -55,7 +61,7 @@ export function createSoundPlayer(options: PlayerOptions): SoundPlayer {
     noise ??= noiseBuffer(context)
     const now = context.currentTime
     const master = context.createGain()
-    master.gain.value = MASTER_GAIN
+    master.gain.value = MASTER_GAIN * Math.min(1, Math.max(0, volume()))
     master.connect(context.destination)
 
     for (const part of RECIPES[name]) {
@@ -90,7 +96,7 @@ export function createSoundPlayer(options: PlayerOptions): SoundPlayer {
 
   return {
     play(name) {
-      if (soundOn()) {
+      if (soundOn() && (name !== 'ping' || pingOn())) {
         try {
           sound(name)
         } catch {

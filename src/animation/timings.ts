@@ -2,6 +2,9 @@
 export const AI_THINK_MIN_MS = 600
 export const AI_THINK_MAX_MS = 1200
 
+/** After the last ship sinks, the verdict stays on the board this long. */
+export const VERDICT_MS = 3000
+
 /** Pause between one side's turn and the other's. */
 export const HANDOFF_MS = 400
 
